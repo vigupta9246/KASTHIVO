@@ -1,0 +1,21 @@
+html{scroll-padding-top:90px}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #e59a45;outline-offset:2px}
+.card{box-shadow:0 12px 30px -22px #2a1c1466}
+.menu,.bar{display:none}
+.trust{list-style:none;display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:22px;font-weight:700;font-size:.92rem}
+.trust li::before{content:"✓ ";color:var(--rust)}
+@media(max-width:700px){
+header .wrap{flex-wrap:wrap}
+header nav{display:contents}
+header nav a.btn{display:none}
+.menu{display:block;margin-left:auto;min-height:44px;padding:8px 16px;border:1px solid #f7f2e966;border-radius:10px;background:none;color:#f7f2e9;font:700 1rem Manrope,system-ui,sans-serif}
+header nav.open a:not(.btn){display:block;width:100%;margin:0;padding:13px 4px;border-top:1px solid #f7f2e922}
+.hero>div:first-child .row .btn{flex:1;text-align:center}
+.float{display:none}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:7;display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:#0b0807}
+.bar a{min-height:46px;display:grid;place-items:center;border-radius:12px;border:1px solid #f7f2e955;color:#f7f2e9;font-weight:700;text-decoration:none}
+.bar a:nth-child(2){background:#146c43;border-color:#146c43}
+.bar a:last-child{background:var(--rust);border-color:var(--rust)}
+.bar[hidden]{display:none}
+footer{padding-bottom:110px}
+}
