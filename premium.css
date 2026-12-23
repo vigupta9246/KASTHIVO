@@ -1,0 +1,27 @@
+h1,h2{letter-spacing:-.025em}
+.btn{transition:filter .15s,transform .15s}.btn:hover{filter:brightness(1.1)}.btn:active{transform:scale(.98)}
+main>section:first-child:has(.hero){background:radial-gradient(120% 90% at 85% 0,#3a2618 0,#0b0807 65%);color:#f7f2e9}
+.hero .kick,.hero p.tag{color:#e59a45}
+.hero .btn.alt{color:#f7f2e9;border-color:#f7f2e966}
+.hero .ph.logo{border:1px solid #e59a4540;box-shadow:0 30px 60px -30px #000}
+.ph{background:linear-gradient(145deg,#4a3223,#21150e)}
+.card{border-radius:18px;box-shadow:0 18px 40px -30px #2a1c1499}
+#services,#faq{background:#fffdf9}
+#services .card{background:#f7f2e9}
+.steps li{border-top:1px solid var(--line);background:var(--card);border-radius:16px;padding:18px}
+.steps li::before{font-size:1.4rem}
+form{box-shadow:0 30px 60px -30px #000}
+input,select,textarea{min-height:48px}
+details{padding:0}summary{padding:16px 0;min-height:52px}details[open]{padding-bottom:14px}
+@media(max-width:700px){
+.wrap{width:calc(100% - 36px)}
+h1{font-size:2.45rem}h2{font-size:1.65rem;margin-bottom:18px}
+.hero{gap:24px}
+#services .card{display:grid;grid-template-columns:104px 1fr;column-gap:14px;align-items:start;padding:12px}
+#services .card .ph{grid-row:span 3;aspect-ratio:3/4;border-radius:12px;font-size:.8rem;padding:6px}
+#services .card h3{margin:0 0 4px}
+#services .card p{font-size:.9rem;line-height:1.45}
+#services .card a{margin-top:6px;padding:6px 0}
+.steps{gap:10px}
+form{padding:18px 14px;border-radius:18px}
+}
