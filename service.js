@@ -2,7 +2,7 @@
   // Booking form: service page se aaye customer ke liye service pehle se chuni ho
   const form = document.getElementById("form"), q = new URLSearchParams(location.search).get("service");
   if (form && q) {
-    const map = { "sofa-repair": "Sofa repair", "bed-repair": "Bed repair", "furniture-polishing": "Furniture polishing", "wardrobe-repair": "Wardrobe and cabinet", "chair-repair": "Chair repair", "wooden-furniture-repair": "Wooden furniture repair", "modular-furniture-repair": "Modular furniture repair", "furniture-restoration": "Furniture restoration" };
+    const map = { "sofa-repair": "Sofa repair", "bed-repair": "Bed repair", "furniture-polishing": "Furniture polishing", "wardrobe-repair": "Wardrobe and cabinet", "chair-repair": "Chair repair", "wooden-furniture-repair": "Wooden furniture repair", "modular-furniture-repair": "Modular furniture repair", "furniture-restoration": "Furniture restoration", "recliner-repair": "Recliner repair", "foam-replacement": "Foam replacement", "office-chair-repair": "Office chair repair" };
     if (map[q]) form.service.value = map[q];
   }
   // Service page: sirf is service ke asli project photos
