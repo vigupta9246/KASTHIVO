@@ -13,3 +13,4 @@
   addEventListener("scroll", read, { passive: true });
   read();
 })();
+if (matchMedia("(prefers-reduced-motion: reduce)").matches) document.querySelectorAll("svg.lift").forEach(s => s.pauseAnimations());
