@@ -1,8 +1,8 @@
 (() => {
   const $ = id => document.getElementById(id);
   const URL_ = window.KV_SHEET_URL || "";
-  const STATUSES = ["New", "Confirmed", "Completed", "Cancelled", "Slot clash - call"];
-  const COLORS = { "New": "#a9561b", "Confirmed": "#2563a8", "Completed": "#1f7a4a", "Cancelled": "#8b8178", "Slot clash - call": "#b3261e" };
+  const STATUSES = ["New", "Confirmed", "In Progress", "Completed", "Cancelled", "Slot clash - call"];
+  const COLORS = { "New": "#a9561b", "Confirmed": "#6d3fa0", "In Progress": "#2563a8", "Completed": "#1f7a4a", "Cancelled": "#8b8178", "Slot clash - call": "#b3261e" };
   const SLOTS = ["10 AM - 1 PM", "1 PM - 4 PM", "4 PM - 7 PM"];
   const day = (n = 0) => new Date(Date.now() + n * 864e5).toLocaleDateString("en-CA");
   let token = "", demo = false, tab = "bookings", data = { bookings: [], inquiries: [] }, timer;
@@ -96,6 +96,12 @@
     select.onchange = () => save(r, { status: select.value }, `${r.id} marked ${select.value}.`);
     const note = el("input", { value: r.notes, placeholder: "Add a note (price, parts...)", ariaLabel: "Note", maxLength: 500 });
     note.onchange = () => save(r, { notes: note.value }, "Note saved.");
+    const tech = el("input", { value: r.technician || "", placeholder: "Technician", ariaLabel: "Technician", maxLength: 60 });
+    tech.onchange = () => save(r, { technician: tech.value }, "Technician saved.");
+    const amount = el("input", { type: "number", min: 0, inputMode: "numeric", value: r.amount || "", placeholder: "Amount ₹", ariaLabel: "Amount" });
+    amount.onchange = () => save(r, { amount: amount.value }, "Amount saved.");
+    const pay = el("select", { ariaLabel: "Payment" }, ...["Unpaid", "Advance Paid", "Paid"].map(s => el("option", { textContent: s, value: s, selected: s === (r.payment || "Unpaid") })));
+    pay.onchange = () => save(r, { payment: pay.value }, `Payment: ${pay.value}.`);
     const c = el("article", { className: "card" },
       el("div", { className: "top" },
         el("p", { className: "when", textContent: r.date ? `${nice(r.date)} · ${r.time}` : "Price enquiry" }),
@@ -110,7 +116,7 @@
         link("Call", "tel:+91" + phone),
         link("WhatsApp", `https://wa.me/91${phone}?text=${encodeURIComponent(hello)}`, "wa"),
         (pin || r.address || r.area) && link("Map", pin || "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(r.address + " " + r.area))),
-      select, note);
+      select, tab === "bookings" && el("div", { className: "money" }, tech, amount, pay), note);
     c.style.setProperty("--c", COLORS[r.status] || "#c9bca6");
     return c;
   }
@@ -172,7 +178,7 @@
   };
 
   $("csv").onclick = () => {
-    const keys = ["id", "status", "name", "phone", "service", "date", "time", "area", "address", "problem", "location_url", "photos", "notes", "received"];
+    const keys = ["id", "status", "name", "phone", "service", "date", "time", "area", "address", "problem", "location_url", "photos", "notes", "technician", "amount", "payment", "received"];
     const cell = v => '"' + String(v || "").replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""') + '"';
     const csv = [keys, ...visible().map(r => keys.map(k => r[k]))].map(r => r.map(cell).join(",")).join("\r\n");
     el("a", { href: URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv" })), download: `kasthivo-${tab}-${day()}.csv` }).click();
