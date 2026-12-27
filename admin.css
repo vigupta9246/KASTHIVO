@@ -904,3 +904,16 @@ dialog.sheet::backdrop { background: #120b07aa; backdrop-filter: blur(2px); }
 [data-theme="dark"] .jc-acts .qa.manage { background: var(--rust); border-color: var(--rust); color: #fff; }
 [data-theme="dark"] .jc-acts .qa.wa { background: var(--wa); border-color: var(--wa); color: #fff; }
 [data-theme="dark"] .cp-btn.active { background: var(--c, var(--rust)); border-color: var(--c, var(--rust)); color: #fff; }
+
+/* ====== Reviews Moderation UI ====== */
+.rev-stars { color: #d97706; font-size: .95rem; letter-spacing: .04em; }
+.verified-pill {
+  display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+  background: var(--green-soft); color: var(--green); font-size: .68rem; font-weight: 800;
+}
+[data-theme="dark"] .verified-pill { color: #86efac; }
+.alert-strip.rev { background: var(--amber-soft); border-color: #f59e0b66; color: #92400e; }
+[data-theme="dark"] .alert-strip.rev { background: #332110; border-color: #92400e; color: #fde68a; }
+[data-theme="dark"] .alert-strip.rev .go { color: #fbbf24; }
+.qa.danger { color: var(--red); border-color: #fca5a5; }
+[data-theme="dark"] .qa.danger { color: #fca5a5; border-color: #7f1d1d; }

@@ -25,7 +25,7 @@
 <meta name="twitter:description" content="Customer ratings, feedback and completed furniture repair projects of KASTHIVO, Delhi NCR.">
 <meta name="twitter:image" content="https://vigupta9246.github.io/KASTHIVO/og-image.png">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://vigupta9246.github.io/KASTHIVO/"}, {"@type": "ListItem", "position": 2, "name": "Reviews", "item": "https://vigupta9246.github.io/KASTHIVO/reviews.html"}]}]}</script>
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 <link rel="manifest" href="manifest.webmanifest">
 </head>
 <body>
@@ -36,13 +36,29 @@
 <p><a class="btn sm" data-google-reviews target="_blank" rel="noopener noreferrer" hidden>Read &amp; leave a Google Review ★</a></p>
 <div class="grid" id="reviews"><p>No reviews published yet. If we have repaired your furniture, you can be the first to write one.</p></div>
 <h2>Completed projects</h2><div class="grid" id="projects"><div><p>See real photos of our completed furniture repairs and restorations.</p><p class="row"><a class="btn alt sm" href="work.html">See Our Work →</a></p></div></div>
-<h2>Write a review</h2><p>WhatsApp opens with your review. Tap "Send" there. It appears here after we add it.</p>
-<form id="rform"><label>Your name<input name="name" required></label><label>Area<input name="area" required></label>
-<label>Service<select name="service"><option>Sofa repair</option><option>Fabric and leather change</option><option>Chair repair</option><option>Bed repair</option><option>Table and wood polish</option><option>Wardrobe and cabinet</option><option>Other</option></select></label>
-<label>Rating<select name="rating" required><option value="">Select</option><option value="5">5 - Very good</option><option value="4">4 - Good</option><option value="3">3 - Average</option><option value="2">2 - Poor</option><option value="1">1 - Very poor</option></select></label>
-<label class="full">Your feedback<textarea name="text" rows="4" required></textarea></label>
-<label class="full"><input type="checkbox" required style="width:auto;min-height:0;margin-right:8px">You may publish this with my name and area</label>
-<button class="btn full" type="submit">Send review on WhatsApp</button><p id="rstatus" class="full" role="status"></p></form>
+<h2 id="write-review">Write a review</h2><p>Share your feedback directly below. Every review is checked and approved by our team before appearing publicly on this page.</p>
+<form id="rform">
+<input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+<label>Your name<input name="name" required maxlength="60" placeholder="Full name" autocomplete="name"></label>
+<label>Area / locality<input name="area" required maxlength="60" placeholder="e.g. Dwarka, Noida"></label>
+<label>Service<select name="service"><option>Sofa repair</option><option>Fabric and leather change</option><option>Chair repair</option><option>Bed repair</option><option>Table and wood polish</option><option>Wardrobe and cabinet</option><option>Furniture polishing</option><option>Wooden furniture repair</option><option>Modular furniture repair</option><option>Furniture restoration</option><option>Recliner repair</option><option>Foam replacement</option><option>Office chair repair</option><option>Other</option></select></label>
+<label>Booking ID (optional)<input name="booking_id" maxlength="28" placeholder="e.g. KV-261227-ABCD" autocomplete="off"></label>
+<div class="full">
+  <span class="rv-label">Your rating</span>
+  <div class="star-picker" id="starPicker" role="radiogroup" aria-label="Star rating">
+    <button type="button" data-star="1" aria-label="1 star">★</button>
+    <button type="button" data-star="2" aria-label="2 stars">★</button>
+    <button type="button" data-star="3" aria-label="3 stars">★</button>
+    <button type="button" data-star="4" aria-label="4 stars">★</button>
+    <button type="button" data-star="5" aria-label="5 stars">★</button>
+    <span class="star-txt" id="starTxt">Tap a star</span>
+  </div>
+  <input type="hidden" name="rating" id="rRating" value="">
+</div>
+<label class="full">Your feedback (min 10 characters)<textarea name="text" rows="4" minlength="10" maxlength="800" required placeholder="Tell us how the repair or restoration went..."></textarea></label>
+<label class="wc-check full"><input type="checkbox" name="consent" id="rConsent" required><span>I agree that KASTHIVO may publish this review with my name and area after approval.</span></label>
+<button class="btn full" type="submit" id="rSubmitBtn">Submit Review</button>
+<p id="rstatus" class="full" role="status"></p></form>
 </div></section>
 </main>
 <footer><div class="wrap">
@@ -94,9 +110,9 @@
 <p class="flinks"><a href="privacy-policy.html">Privacy Policy</a><a href="terms.html">Terms &amp; Conditions</a><a href="warranty.html">Service Warranty</a><a href="warranty-claim.html">Warranty Claim</a></p>
 </div>
 </div></footer>
-<script src="config.js?v=7"></script>
+<script src="config.js?v=8"></script>
 <script src="reviews-data.js"></script>
-<script src="reviews.js"></script>
+<script src="reviews.js?v=2"></script>
 <script src="lang.js?v=5"></script>
 <script src="mobile.js"></script>
 </body>

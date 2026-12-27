@@ -20,13 +20,15 @@
     "Submitted": "#b45309", "Under Review": "#6d28d9", "Inspection Scheduled": "#1d4ed8",
     "Approved": "#0f766e", "Resolved": "#15803d", "Rejected": "#b91c1c", "Closed": "#57534e"
   };
+  const REVIEW_STATUSES = ["Pending", "Approved", "Rejected"];
+  const REV_COLORS = { "Pending": "#b45309", "Approved": "#15803d", "Rejected": "#b91c1c" };
 
   const AUTO_INTERVAL_MS = 5 * 60 * 1000;
   let token = "", role = "admin", techName = "", demo = false, loginRole = "admin";
-  let view = "home", statusFilter = "", wcFilter = "", dashPeriod = "all", staffPeriod = "all", staffDayOffset = 0, exactDate = "";
+  let view = "home", statusFilter = "", wcFilter = "", revFilter = "Pending", dashPeriod = "all", staffPeriod = "all", staffDayOffset = 0, exactDate = "";
   let bulkMode = false;
   const selectedIds = new Set();
-  let data = { bookings: [], inquiries: [], warrantyClaims: [], staff: [], settings: { slotCapacity: 1, blockedDates: cfg.blockedDates || [], closedWeekdays: cfg.closedWeekdays || [] } };
+  let data = { bookings: [], inquiries: [], warrantyClaims: [], reviews: [], staff: [], settings: { slotCapacity: 1, blockedDates: cfg.blockedDates || [], closedWeekdays: cfg.closedWeekdays || [] } };
   let lastFingerprint = "", lastSyncAt = 0, knownIds = new Set();
   let autoSync = false, soundOn = true, darkTheme = false;
   let syncTimer = null, clockTimer = null, toastTimer = null, undoFn = null, loading = false;
@@ -298,6 +300,19 @@
       }
       return Promise.resolve({ ok: true });
     }
+    if (p.action === "review_update") {
+      const rv = (data.reviews || []).find(x => x.id === p.id);
+      if (rv) {
+        rv.status = p.status;
+        if (p.status === "Approved") rv.approved_date = day(0);
+        else rv.approved_date = "";
+      }
+      return Promise.resolve({ ok: true });
+    }
+    if (p.action === "review_delete") {
+      data.reviews = (data.reviews || []).filter(x => x.id !== p.id);
+      return Promise.resolve({ ok: true });
+    }
     return Promise.resolve({ ok: true });
   }
 
@@ -350,6 +365,20 @@
           history: `${shortDate(day(-1))} · Claim submitted online · Risk: HIGH\n${shortDate(day(0))} · Submitted → Under Review`
         }
       ],
+      reviews: [
+        {
+          received: new Date().toISOString(), status: "Pending", id: "RV-DEMO-01", booking_id: "KV-DEMO-04",
+          name: "Neha Kapoor", area: "Rohini", service: "Chair repair", rating: 5,
+          text: "Dining chairs feel rock solid again. Arrived on time and cleaned up nicely after work.",
+          consent: "Yes", verified: "Yes", admin_notes: "", approved_date: ""
+        },
+        {
+          received: new Date(Date.now() - 3 * 864e5).toISOString(), status: "Approved", id: "RV-DEMO-02", booking_id: "KV-DEMO-05",
+          name: "Karan Malhotra", area: "Gurugram", service: "Furniture polishing", rating: 5,
+          text: "Dining table polish came out clean with a natural finish. Pricing was confirmed beforehand.",
+          consent: "Yes", verified: "Yes", admin_notes: "", approved_date: day(-2)
+        }
+      ],
       staff: [
         { service: "Sofa & Recliner", name: "Rajesh Kumar", phone: "9000000001", commission: 20, hasPin: true },
         { service: "Bed & Wardrobe", name: "Amit Verma", phone: "9000000002", commission: 15, hasPin: true }
@@ -389,6 +418,7 @@
         bookings: res.bookings || [],
         inquiries: res.inquiries || [],
         warrantyClaims: res.warrantyClaims || [],
+        reviews: res.reviews || [],
         staff: res.staff || [],
         settings: res.settings || data.settings
       };
@@ -401,8 +431,8 @@
         return;
       }
 
-      // Detect genuinely NEW bookings/enquiries on silent background check
-      const currentIds = new Set([...next.bookings.map(r => r.id), ...next.inquiries.map(r => r.id), ...next.warrantyClaims.map(c => c.claim_id)]);
+      // Detect genuinely NEW bookings/enquiries/claims/reviews on silent background check
+      const currentIds = new Set([...next.bookings.map(r => r.id), ...next.inquiries.map(r => r.id), ...next.warrantyClaims.map(c => c.claim_id), ...next.reviews.map(rv => rv.id)]);
       if (diffOnly && knownIds.size > 0) {
         let newCount = 0;
         currentIds.forEach(id => { if (!knownIds.has(id)) newCount++; });
@@ -410,7 +440,7 @@
           playChime();
           toast(`🔔 ${newCount} new request${newCount > 1 ? "s" : ""} arrived!`, "ok");
           if (typeof Notification === "function" && Notification.permission === "granted") {
-            try { new Notification("KASTHIVO Admin", { body: `${newCount} new booking/enquiry/claim received.` }); } catch {}
+            try { new Notification("KASTHIVO Admin", { body: `${newCount} new booking/enquiry/claim/review received.` }); } catch {}
           }
         }
       }
@@ -433,10 +463,10 @@
     $("techNote").hidden = !isTech;
     if (isTech) $("techNote").textContent = `Technician Mode — showing only jobs assigned to ${techName || "you"}.`;
     $("sideAddBtn").hidden = isTech;
-    $("addBtn").hidden = isTech || view === "staff" || view === "more" || view === "warranty";
+    $("addBtn").hidden = isTech || ["staff", "more", "warranty", "reviews"].includes(view);
     $("bulkToggleBtn").hidden = isTech;
-    document.querySelectorAll('[data-view="inquiries"], [data-view="staff"], [data-view="warranty"]').forEach(b => { b.hidden = isTech; });
-    if (isTech && ["inquiries", "staff", "warranty"].includes(view)) switchView("bookings");
+    document.querySelectorAll('[data-view="inquiries"], [data-view="staff"], [data-view="warranty"], [data-view="reviews"]').forEach(b => { b.hidden = isTech; });
+    if (isTech && ["inquiries", "staff", "warranty", "reviews"].includes(view)) switchView("bookings");
   }
 
   function show(inside, errMsg = "") {
@@ -448,7 +478,7 @@
     if (!inside) {
       remember("", "admin", "");
       demo = false; knownIds = new Set(); selectedIds.clear(); bulkMode = false;
-      data = { bookings: [], inquiries: [], warrantyClaims: [], staff: [], settings: { slotCapacity: 1, blockedDates: [], closedWeekdays: [] } };
+      data = { bookings: [], inquiries: [], warrantyClaims: [], reviews: [], staff: [], settings: { slotCapacity: 1, blockedDates: [], closedWeekdays: [] } };
       lastFingerprint = ""; lastSyncAt = 0;
       ["jobDlg", "dlg", "invDlg", "custDlg", "staffDlg", "wcDlg"].forEach(id => { const d = $(id); if (d && d.open) d.close(); });
       return;
@@ -462,7 +492,7 @@
 
   // Navigation & Badges
   function switchView(v, opts = {}) {
-    if (role === "tech" && ["inquiries", "staff", "warranty"].includes(v)) v = "bookings";
+    if (role === "tech" && ["inquiries", "staff", "warranty", "reviews"].includes(v)) v = "bookings";
     view = v;
     if (opts.status !== undefined) statusFilter = opts.status;
     if (opts.range && $("range")) $("range").value = opts.range;
@@ -474,15 +504,16 @@
     $("bulkToggleBtn").textContent = "Select";
     updateBulkBar();
 
-    const titles = { home: "Dashboard", bookings: role === "tech" ? "My Assigned Jobs" : "Bookings", inquiries: "Enquiries", warranty: "Warranty Claims", staff: "Staff & Dispatch", more: "Settings & Tools" };
+    const titles = { home: "Dashboard", bookings: role === "tech" ? "My Assigned Jobs" : "Bookings", inquiries: "Enquiries", warranty: "Warranty Claims", reviews: "Customer Reviews", staff: "Staff & Dispatch", more: "Settings & Tools" };
     $("viewTitle").textContent = titles[v] || "Dashboard";
     $("view-home").hidden = v !== "home";
     $("view-list").hidden = !(v === "bookings" || v === "inquiries");
     $("view-warranty").hidden = v !== "warranty";
+    $("view-reviews").hidden = v !== "reviews";
     $("view-staff").hidden = v !== "staff";
     $("view-more").hidden = v !== "more";
     $("range").hidden = v !== "bookings";
-    $("addBtn").hidden = role === "tech" || v === "staff" || v === "more" || v === "warranty";
+    $("addBtn").hidden = role === "tech" || ["staff", "more", "warranty", "reviews"].includes(v);
 
     document.querySelectorAll("[data-view]").forEach(btn => btn.classList.toggle("active", btn.dataset.view === v));
     renderAll();
@@ -493,10 +524,12 @@
     const newBk = data.bookings.filter(r => r.status === "New").length;
     const newInq = data.inquiries.filter(r => r.status === "New").length;
     const openWc = (data.warrantyClaims || []).filter(c => ["Submitted", "Under Review", "Inspection Scheduled", "Approved"].includes(c.status)).length;
+    const pendRev = (data.reviews || []).filter(rv => rv.status === "Pending").length;
     const setB = (id, n) => { const e = $(id); if (e) { e.textContent = String(n); e.hidden = !n; } };
     setB("sideBkBadge", newBk); setB("mobBkBadge", newBk);
     setB("sideInqBadge", newInq); setB("mobInqBadge", newInq);
     setB("sideWcBadge", openWc);
+    setB("sideRevBadge", pendRev);
   }
 
   function inPeriod(rec, period) {
@@ -608,6 +641,17 @@
         );
         wcStrip.onclick = () => switchView("warranty");
         kids.push(wcStrip);
+      }
+
+      const pendRevs = (data.reviews || []).filter(rv => rv.status === "Pending");
+      if (pendRevs.length > 0) {
+        const revStrip = el("button", { type: "button", className: "alert-strip rev" },
+          icon("M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"),
+          el("span", { textContent: `${pendRevs.length} customer review${pendRevs.length > 1 ? "s" : ""} waiting for approval` }),
+          el("span", { className: "go", textContent: "Review →" })
+        );
+        revStrip.onclick = () => switchView("reviews");
+        kids.push(revStrip);
       }
     }
 
@@ -1118,7 +1162,14 @@
         openWc ? el("div", { className: "menu-right" }, el("span", { className: "menu-badge", textContent: String(openWc) })) : null
       );
       wcRow.onclick = () => switchView("warranty");
-      rows.unshift(wcRow);
+      const pendRev = (data.reviews || []).filter(rv => rv.status === "Pending").length;
+      const revRow = el("button", { type: "button", className: "menu-row" },
+        icon("M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"),
+        el("div", {}, el("div", { textContent: "Reviews Approval" }), el("small", { textContent: "Approve, hide, or delete customer reviews before publishing." })),
+        pendRev ? el("div", { className: "menu-right" }, el("span", { className: "menu-badge", textContent: String(pendRev) })) : null
+      );
+      revRow.onclick = () => switchView("reviews");
+      rows.unshift(revRow, wcRow);
     }
 
     if (typeof Notification === "function" && Notification.permission !== "granted") {
@@ -1299,7 +1350,17 @@
         b.onclick = () => window.open(`https://wa.me/91${phone}?text=${encodeURIComponent(buildText())}`, "_blank", "noopener,noreferrer");
         return b;
       };
-      const trackUrl = (cfg.siteUrl || "").replace(/\/?$/, "/") + "track.html";
+      const trackUrl = (cfg.siteUrl || "https://vigupta9246.github.io/KASTHIVO/").replace(/\/?$/, "/") + "track.html";
+      const revBase = (cfg.siteUrl || "https://vigupta9246.github.io/KASTHIVO/").replace(/\/?$/, "/") + "reviews.html";
+      const revUrl = `${revBase}?booking=${encodeURIComponent(r.id)}&service=${encodeURIComponent(r.service || "")}&area=${encodeURIComponent(r.area || "")}#write-review`;
+      const copyRevBtn = el("button", { type: "button", className: "tpl-btn", textContent: "⧉ Copy Review Link" });
+      copyRevBtn.onclick = () => {
+        if (navigator.clipboard?.writeText) {
+          navigator.clipboard.writeText(revUrl).then(() => toast("Review link copied!", "ok")).catch(() => toast("Copy failed — long-press link", "err"));
+        } else {
+          window.prompt("Copy review link:", revUrl);
+        }
+      };
       const dueAmt = () => balDue({ amount: draft.amount, advance: draft.advance, payment: draft.payment });
       const tplRow = el("div", { className: "tpl-row" },
         waTpl("✓ Confirm", () => `Hello ${r.name}, your KASTHIVO ${isBooking ? `booking ${r.id} is CONFIRMED for ${niceDate(draft.date)} (${draft.time})` : `enquiry ${r.id} is received`}. Track anytime: ${trackUrl}`),
@@ -1310,7 +1371,8 @@
           const upi = (cfg.upiId && d > 0) ? `\nUPI: upi://pay?pa=${encodeURIComponent(cfg.upiId)}&pn=${encodeURIComponent(cfg.upiName || "KASTHIVO")}&am=${d}&cu=INR&tn=${encodeURIComponent("KASTHIVO " + r.id)}` : "";
           return `Hello ${r.name}, gentle reminder for balance payment of ${d ? money(d) : "your bill"} for KASTHIVO ${r.id}. Thank you!${upi}`;
         }),
-        waTpl("★ Review", () => `Thank you for choosing KASTHIVO, ${r.name}! We hope you loved our ${r.service || "service"}. Please share a quick review: ${cfg.googleReviewsUrl || "simply reply with your feedback here!"}`)
+        waTpl("★ Review", () => `Thank you for choosing KASTHIVO, ${r.name}! We hope you loved our ${r.service || "service"}. Please share a quick review using this link:\n${revUrl}${cfg.googleReviewsUrl ? `\nGoogle Review: ${cfg.googleReviewsUrl}` : ""}`),
+        copyRevBtn
       );
       parts.push(el("div", { className: "field" }, el("span", { textContent: "Quick WhatsApp Templates" }), tplRow));
     }
@@ -1866,11 +1928,118 @@
     $("wcDlg").showModal();
   }
 
+  function renderReviews() {
+    const src = data.reviews || [];
+    const chips = [
+      { val: "Pending", label: "Pending", count: src.filter(rv => rv.status === "Pending").length },
+      { val: "Approved", label: "Approved", count: src.filter(rv => rv.status === "Approved").length },
+      { val: "Rejected", label: "Rejected", count: src.filter(rv => rv.status === "Rejected").length },
+      { val: "", label: "All", count: src.length }
+    ];
+    const chipRow = el("div", { className: "chip-scroll" }, ...chips.map(c => {
+      const b = el("button", { type: "button", className: "fchip" + (revFilter === c.val ? " active" : "") },
+        el("span", { textContent: c.label }), el("span", { className: "cnt", textContent: String(c.count) })
+      );
+      b.onclick = () => { revFilter = c.val; renderReviews(); };
+      return b;
+    }));
+
+    const rows = src.filter(rv => !revFilter || rv.status === revFilter)
+      .sort((a, b) => (b.received || "").localeCompare(a.received || ""));
+
+    const setStatus = async (rv, status, btn) => {
+      btn.disabled = true;
+      try {
+        await api({ action: "review_update", id: rv.id, status });
+        rv.status = status;
+        rv.approved_date = status === "Approved" ? day(0) : "";
+        lastFingerprint = JSON.stringify(data);
+        updateBadges();
+        renderReviews();
+        toast(status === "Approved" ? `${rv.id} published on reviews.html ✓` : `${rv.id} marked ${status}`, "ok");
+      } catch (e) {
+        btn.disabled = false;
+        toast("Update failed: " + e.message, "err");
+      }
+    };
+
+    const delReview = async (rv, btn) => {
+      if (!confirm(`Delete review ${rv.id} by ${rv.name}? This cannot be undone.`)) return;
+      btn.disabled = true;
+      try {
+        await api({ action: "review_delete", id: rv.id });
+        data.reviews = (data.reviews || []).filter(x => x.id !== rv.id);
+        lastFingerprint = JSON.stringify(data);
+        updateBadges();
+        renderReviews();
+        toast(`${rv.id} deleted`, "ok");
+      } catch (e) {
+        btn.disabled = false;
+        toast("Delete failed: " + e.message, "err");
+      }
+    };
+
+    const cards = rows.length ? rows.map(rv => {
+      const rating = Math.max(1, Math.min(5, Number(rv.rating) || 5));
+      const stars = "★".repeat(rating) + "☆".repeat(5 - rating);
+      const acts = [];
+      if (rv.status !== "Approved") {
+        const b = el("button", { type: "button", className: "qa manage", textContent: "Approve & Publish" });
+        b.onclick = () => setStatus(rv, "Approved", b);
+        acts.push(b);
+      }
+      if (rv.status !== "Rejected") {
+        const b = el("button", { type: "button", className: "qa", textContent: rv.status === "Approved" ? "Hide" : "Reject" });
+        b.onclick = () => setStatus(rv, "Rejected", b);
+        acts.push(b);
+      } else {
+        const b = el("button", { type: "button", className: "qa", textContent: "Move to Pending" });
+        b.onclick = () => setStatus(rv, "Pending", b);
+        acts.push(b);
+      }
+      const dBtn = el("button", { type: "button", className: "qa danger", textContent: "Delete" });
+      dBtn.onclick = () => delReview(rv, dBtn);
+      acts.push(dBtn);
+
+      const card = el("article", { className: "jcard" },
+        el("div", { className: "jc-top" },
+          el("div", { className: "jc-when" },
+            el("span", { className: "rev-stars", textContent: stars, title: `${rating} out of 5` }),
+            rv.verified === "Yes" && el("span", { className: "verified-pill", textContent: "✓ Verified Booking" })
+          ),
+          el("span", { className: "pill", textContent: rv.status })
+        ),
+        el("div", {},
+          el("div", { className: "jc-title", textContent: rv.name || "Customer" }),
+          el("div", { className: "jc-sub", textContent: `${rv.service || "Furniture Repair"} · ${rv.area || "Delhi NCR"}${rv.booking_id ? ` · ${rv.booking_id}` : ""} · ${rv.id}` })
+        ),
+        el("p", { className: "jc-prob", textContent: `"${rv.text || ""}"` }),
+        el("div", { className: "jc-meta" },
+          el("span", { className: "meta-pill", textContent: `Consent: ${rv.consent || "Yes"}` }),
+          rv.approved_date && el("span", { className: "meta-pill paid", textContent: `Published: ${niceDate(rv.approved_date)}` }),
+          rv.received && el("span", { className: "meta-pill", textContent: `Received: ${niceDate(String(rv.received).slice(0, 10))}` })
+        ),
+        el("div", { className: "jc-acts no-map" }, ...acts)
+      );
+      card.style.setProperty("--c", REV_COLORS[rv.status] || "#64748b");
+      return card;
+    }) : [el("div", { className: "empty-state" },
+      el("b", { textContent: revFilter === "Pending" ? "No pending reviews" : "No reviews in this filter" }),
+      el("span", { textContent: "Customer reviews submitted from reviews.html will appear here for approval before going live." })
+    )];
+
+    $("view-reviews").replaceChildren(
+      el("div", { className: "toolbar" }, chipRow),
+      el("div", { className: "cards-grid" }, ...cards)
+    );
+  }
+
   function renderAll() {
     updateBadges();
     if (view === "home") renderHome();
     else if (view === "bookings" || view === "inquiries") renderList();
     else if (view === "warranty") renderWarranty();
+    else if (view === "reviews") renderReviews();
     else if (view === "staff") renderStaff();
     else if (view === "more") renderMore();
   }
