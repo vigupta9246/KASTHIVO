@@ -54,3 +54,18 @@
 @keyframes draw{from{stroke-dashoffset:420}to{stroke-dashoffset:0}}
 @media(prefers-reduced-motion:reduce){.js .reveal{opacity:1;transform:none;transition:none}.diagram *{animation:none!important}}
 .post ol.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 28px;margin:12px 0 0;font-size:.92rem;font-weight:700}
+.vs.warm{background:#fdf0e3;border-top:5px solid #a9561b}
+.chart,.lift{display:block;width:100%;height:auto;background:#fffdf9;border:1px solid #e3d9c8;border-radius:18px}
+.chart text{font:700 17px Manrope,system-ui,sans-serif;fill:#1f2a24}
+.chart .f,.keys .f::before{fill:#a9561b;background:#a9561b}
+.chart .l,.keys .l::before{fill:#3f6f8f;background:#3f6f8f}
+.chart .bar{transform-box:fill-box;transform-origin:left;transform:scaleX(0);transition:transform 1.2s ease .2s}
+.js .reveal.in .chart .bar,html:not(.js) .chart .bar{transform:none}
+.post ul.keys{display:flex;justify-content:center;gap:24px;list-style:none;padding:0;margin:12px 0 0;font-weight:700;font-size:.92rem}
+.keys li::before{content:"";display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:8px;vertical-align:-1px}
+.lift .wood{fill:#6b4226}
+.lift .deck{fill:#8a5a30}
+.lift .deck .pad{fill:#d9cbb6}
+.lift .strut{stroke:#77808a;stroke-width:10;stroke-linecap:round}
+.lift .pin{fill:#f0a557}
+@media(prefers-reduced-motion:reduce){.chart .bar{transform:none!important;transition:none}}
