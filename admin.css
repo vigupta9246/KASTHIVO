@@ -860,3 +860,47 @@ dialog.sheet::backdrop { background: #120b07aa; backdrop-filter: blur(2px); }
   }
   .charts-grid-4 { grid-template-columns: 1fr 1fr; }
 }
+
+/* ====== Warranty Claims & Risk Scoring UI ====== */
+.risk-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 9px; border-radius: 999px; font-size: .69rem; font-weight: 800;
+  letter-spacing: .03em; text-transform: uppercase;
+}
+.risk-low { background: var(--green-soft); color: var(--green); }
+.risk-medium { background: var(--amber-soft); color: #92400e; }
+.risk-high { background: var(--red-soft); color: var(--red); border: 1px solid #fca5a5; }
+[data-theme="dark"] .risk-medium { color: #fde68a; }
+[data-theme="dark"] .risk-high { color: #fca5a5; border-color: #991b1b; }
+.flag-box {
+  background: var(--red-soft); border: 1px solid #fca5a5; color: var(--red);
+  border-radius: 11px; padding: 10px 12px; font-size: .8rem; font-weight: 700; display: grid; gap: 4px;
+}
+[data-theme="dark"] .flag-box { color: #fecaca; border-color: #991b1b; }
+.alert-strip.wc { background: var(--red-soft); border-color: #fca5a5; color: var(--red); }
+[data-theme="dark"] .alert-strip.wc { background: #3c1818; border-color: #991b1b; color: #fecaca; }
+[data-theme="dark"] .alert-strip.wc .go { color: #fca5a5; }
+.menu-badge {
+  background: var(--rust); color: #fff; font-size: .7rem; font-weight: 800;
+  padding: 2px 8px; border-radius: 999px;
+}
+
+/* Dark Mode Card & Modal Contrast Polish + Uniform Card Heights */
+.cards-grid { align-items: start; }
+[data-theme="dark"] .jc-when { color: #f6efe4; }
+[data-theme="dark"] .jc-prob { color: #d6c8b8; background: #261c15; border-color: var(--line); }
+[data-theme="dark"] .detail-box strong { color: #f6efe4; }
+[data-theme="dark"] .sheet-close { background: #2c2119; color: #f6efe4; border-color: var(--line-strong); }
+[data-theme="dark"] .jcard .jc-meta .meta-pill { color: #f4ece3; }
+[data-theme="dark"] .meta-pill.tech { background: #172744; color: #93c5fd !important; }
+[data-theme="dark"] .meta-pill.paid { background: #13301f; color: #86efac !important; }
+[data-theme="dark"] .meta-pill.adv { background: #3a2a16; color: #fde68a !important; }
+[data-theme="dark"] .meta-pill.unpaid,
+[data-theme="dark"] .meta-pill.bal { background: #3c1818; color: #fca5a5 !important; }
+[data-theme="dark"] .meta-pill.fu { background: #172744; color: #93c5fd !important; }
+[data-theme="dark"] .meta-pill:not(.tech):not(.paid):not(.adv):not(.unpaid):not(.fu):not(.bal):not(.dup) {
+  background: #2c2119; color: #e5d8c8;
+}
+[data-theme="dark"] .jc-acts .qa.manage { background: var(--rust); border-color: var(--rust); color: #fff; }
+[data-theme="dark"] .jc-acts .qa.wa { background: var(--wa); border-color: var(--wa); color: #fff; }
+[data-theme="dark"] .cp-btn.active { background: var(--c, var(--rust)); border-color: var(--c, var(--rust)); color: #fff; }
