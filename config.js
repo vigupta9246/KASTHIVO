@@ -3,7 +3,7 @@
 window.KV_CONFIG = {
   phone: "917031245975",
   phoneDisplay: "+91 70312 45975",
-  sheetUrl: "", // Paste deployed Google Apps Script Web App URL here
+  sheetUrl: "https://script.google.com/macros/s/AKfycbwLimtRNho041cAdB9oTFYEqPmeHUj1t4NYzPoqb9aiR6Nh7mMhi_kfdyHAPMZqI8Hm/exec", // Paste deployed Google Apps Script Web App URL here
   email: "",    // Optional business email (shown in footer/contact when set)
   hours: "10 AM – 7 PM (Daily visits across Delhi NCR)",
   gaId: "",     // Optional GA4 Measurement ID, e.g. "G-XXXXXXXXXX"
