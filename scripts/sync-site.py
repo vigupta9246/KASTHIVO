@@ -108,6 +108,8 @@ def main():
         root = "../" if "/" in rel else ""
         active = "blog/" if rel == "blog/index.html" else rel
         h = open(p, encoding="utf-8").read()
+        if 'http-equiv="refresh"' in h.lower():
+            continue
         orig = h
 
         # Sync header & footer
