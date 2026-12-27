@@ -625,3 +625,14 @@ footer ul a:hover { color: var(--amber); text-decoration: underline; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   html { scroll-behavior: auto; }
 }
+
+/* photo slider */
+.slider{position:relative;max-width:440px;margin:12px auto}
+.slider .track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:18px;scrollbar-width:none;background:#2a1c14}
+.slider .track::-webkit-scrollbar{display:none}
+.slider .track img{flex:0 0 100%;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;scroll-snap-align:start;scroll-snap-stop:always}
+.slider button{position:absolute;top:calc(50% - 40px);width:44px;height:44px;border:0;border-radius:50%;background:#fffdf9e6;color:#2a1c14;font-size:28px;line-height:1;cursor:pointer;box-shadow:0 4px 14px #0004}
+.slider button:disabled{opacity:.35;cursor:default}
+.slider .prev{left:10px}
+.slider .next{right:10px}
+.slider .count{text-align:center;margin:8px 0 0;font-weight:700}
