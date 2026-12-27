@@ -291,3 +291,110 @@ function rows_(name) {
     return o;
   });
 }
+
+// ===== Sheet design: editor mein "design" chunkar Run karein. Data nahi badalta. =====
+const BRAND = { dark: "#2a1c14", rust: "#a9561b", cream: "#f7f2e9", line: "#e3d9c8" };
+const STATUS_STYLE = { // status: [badge colour, row tint]
+  "New": ["#a9561b", "#fdf0e3"],
+  "Confirmed": ["#2563a8", "#e8f1fb"],
+  "Completed": ["#1f7a4a", "#e6f4ec"],
+  "Cancelled": ["#8b8178", "#efedeb"],
+  "Slot clash - call": ["#b3261e", "#fde8e7"]
+};
+
+function design() {
+  const ss = book_();
+  ss.setSpreadsheetTimeZone(TZ);
+  styleData_(sheet_("Bookings"), BRAND.rust);
+  styleData_(sheet_("Inquiries"), "#2563a8");
+  dashboard_(ss);
+  Logger.log("Design ready: " + ss.getUrl());
+}
+
+function styleData_(s, tab) {
+  s.setTabColor(tab);
+  s.setFrozenRows(1);
+  s.setHiddenGridlines(false);
+  [130, 140, 130, 160, 110, 180, 100, 110, 130, 220, 220, 120, 120, 200]
+    .forEach(function (w, i) { s.setColumnWidth(i + 1, w); });
+  const all = s.getRange(1, 1, s.getMaxRows(), HEAD.length);
+  all.setFontFamily("Manrope").setVerticalAlignment("middle").setWrapStrategy(SpreadsheetApp.WrapStrategy.CLIP);
+  s.getRange(1, 1, 1, HEAD.length).setBackground(BRAND.dark).setFontColor("#ffffff").setFontWeight("bold");
+  s.setRowHeight(1, 40);
+  s.getRange(2, 1, s.getMaxRows() - 1, 1).setNumberFormat("dd MMM, h:mm am/pm");
+  const status = s.getRange(2, 2, s.getMaxRows() - 1, 1);
+  const rows = s.getRange(2, 1, s.getMaxRows() - 1, HEAD.length);
+  const rules = [];
+  STATUSES.forEach(function (name) {
+    rules.push(SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo(name)
+      .setBackground(STATUS_STYLE[name][0]).setFontColor("#ffffff").setBold(true).setRanges([status]).build());
+  });
+  STATUSES.forEach(function (name) {
+    rules.push(SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied('=$B2="' + name + '"')
+      .setBackground(STATUS_STYLE[name][1]).setRanges([rows]).build());
+  });
+  s.setConditionalFormatRules(rules);
+  if (!s.getFilter()) all.createFilter();
+}
+
+function dashboard_(ss) {
+  const d = ss.getSheetByName("Dashboard") || ss.insertSheet("Dashboard", 0);
+  d.getCharts().forEach(function (c) { d.removeChart(c); });
+  d.clear();
+  d.setHiddenGridlines(true);
+  d.setTabColor(BRAND.dark);
+  for (let c = 1; c <= 7; c++) d.setColumnWidth(c, 150);
+  d.getRange(1, 1, d.getMaxRows(), 7).setFontFamily("Manrope").setVerticalAlignment("middle");
+
+  d.getRange("A1:G1").merge().setValue("KASTHIVO  |  Booking Dashboard")
+    .setBackground(BRAND.dark).setFontColor("#ffffff").setFontSize(20).setFontWeight("bold").setHorizontalAlignment("center");
+  d.setRowHeight(1, 60);
+
+  const today = 'TEXT(TODAY(),"yyyy-mm-dd")';
+  const cards = [
+    ["Total bookings", "=COUNTA(Bookings!C2:C)", BRAND.dark],
+    ["New (call now)", '=COUNTIF(Bookings!B2:B,"New")', STATUS_STYLE["New"][0]],
+    ["Confirmed", '=COUNTIF(Bookings!B2:B,"Confirmed")', STATUS_STYLE["Confirmed"][0]],
+    ["Completed", '=COUNTIF(Bookings!B2:B,"Completed")', STATUS_STYLE["Completed"][0]],
+    ["Visits today", '=SUMPRODUCT((TO_TEXT(Bookings!G2:G)=' + today + ')*(Bookings!B2:B<>"Cancelled"))', "#6b4a8e"],
+    ["New estimates", '=COUNTIF(Inquiries!B2:B,"New")', "#0f766e"]
+  ];
+  cards.forEach(function (c, i) {
+    d.getRange(3, i + 1).setValue(c[0]).setBackground(c[2]).setFontColor("#ffffff").setFontSize(10).setHorizontalAlignment("center");
+    d.getRange(4, i + 1).setFormula(c[1]).setBackground(c[2]).setFontColor("#ffffff").setFontSize(32).setFontWeight("bold").setHorizontalAlignment("center");
+  });
+  d.setRowHeight(4, 70);
+
+  const title = function (a1, text) {
+    d.getRange(a1).merge().setValue(text).setFontSize(13).setFontWeight("bold").setFontColor(BRAND.rust)
+      .setBorder(false, false, true, false, false, false, BRAND.rust, SpreadsheetApp.BorderStyle.SOLID_MEDIUM);
+  };
+  const head = function (a1, values) {
+    d.getRange(a1).setValues([values]).setBackground(BRAND.cream).setFontWeight("bold");
+  };
+
+  title("A6:G6", "Today and upcoming visits");
+  head("A7:G7", ["Date", "Time", "Name", "Phone", "Service", "Area", "Status"]);
+  d.getRange("A8").setFormula('=IFERROR(QUERY(Bookings!B2:I,"select G,H,D,E,F,I,B where G >= \'"&' + today +
+    '&"\' and B <> \'Cancelled\' and B <> \'Completed\' order by G limit 10",0),"No upcoming visits")');
+  d.getRange("A8:G17").setBorder(false, false, true, false, false, true, BRAND.line, SpreadsheetApp.BorderStyle.SOLID);
+
+  title("A19:B19", "Bookings by status");
+  head("A20:B20", ["Status", "Count"]);
+  STATUSES.forEach(function (name, i) {
+    d.getRange(21 + i, 1).setValue(name).setFontColor(STATUS_STYLE[name][0]).setFontWeight("bold");
+    d.getRange(21 + i, 2).setFormula('=COUNTIF(Bookings!B2:B,"' + name + '")');
+  });
+  title("D19:E19", "Most booked services");
+  head("D20:E20", ["Service", "Bookings"]);
+  d.getRange("D21").setFormula('=IFERROR(QUERY(Bookings!F2:F,"select F, count(F) where F is not null group by F order by count(F) desc limit 8 label count(F) \'\'",0),"")');
+
+  d.insertChart(d.newChart().setChartType(Charts.ChartType.PIE).addRange(d.getRange("A20:B25")).setNumHeaders(1)
+    .setPosition(30, 1, 0, 0).setOption("title", "Status share").setOption("pieHole", 0.55)
+    .setOption("colors", STATUSES.map(function (n) { return STATUS_STYLE[n][0]; }))
+    .setOption("width", 450).setOption("height", 300).build());
+  d.insertChart(d.newChart().setChartType(Charts.ChartType.BAR).addRange(d.getRange("D20:E28")).setNumHeaders(1)
+    .setPosition(30, 4, 30, 0).setOption("title", "Services in demand").setOption("colors", [BRAND.rust])
+    .setOption("legend", { position: "none" }).setOption("width", 520).setOption("height", 300).build());
+  ss.setActiveSheet(d);
+}
