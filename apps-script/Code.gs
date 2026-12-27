@@ -264,7 +264,9 @@ function admin_(p) {
       if (p.technician !== undefined) s.getRange(row, 15).setValue("'" + String(p.technician).slice(0, 60));
       if (p.amount !== undefined) s.getRange(row, 16).setValue(p.amount === "" ? "" : Math.max(0, Number(p.amount) || 0));
       if (PAYMENTS.indexOf(p.payment) >= 0) s.getRange(row, 17).setValue(p.payment);
-      cache.remove("slots_" + String(s.getRange(row, 7).getValue()).replace(/^'/, ""));
+      const visitVal = s.getRange(row, 7).getValue();
+      const visitKey = visitVal instanceof Date ? Utilities.formatDate(visitVal, TZ, "yyyy-MM-dd") : String(visitVal).replace(/^'/, "");
+      if (visitKey) cache.remove("slots_" + visitKey);
       return { ok: true };
     }
     if (p.action === "add") { // phone par aayi booking

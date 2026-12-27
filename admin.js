@@ -4,7 +4,7 @@
   const STATUSES = ["New", "Confirmed", "In Progress", "Completed", "Cancelled", "Slot clash - call"];
   const COLORS = { "New": "#a9561b", "Confirmed": "#6d3fa0", "In Progress": "#2563a8", "Completed": "#1f7a4a", "Cancelled": "#8b8178", "Slot clash - call": "#b3261e" };
   const SLOTS = ["10 AM - 1 PM", "1 PM - 4 PM", "4 PM - 7 PM"];
-  const day = (n = 0) => new Date(Date.now() + n * 864e5).toLocaleDateString("en-CA");
+  const day = (n = 0) => new Date(Date.now() + n * 864e5).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
   let token = "", demo = false, tab = "bookings", data = { bookings: [], inquiries: [] }, timer;
   try { token = sessionStorage.getItem("kv_admin") || ""; } catch {}
   const remember = t => { token = t; try { t ? sessionStorage.setItem("kv_admin", t) : sessionStorage.removeItem("kv_admin"); } catch {} };
@@ -29,8 +29,13 @@
     if (p.action === "list") return Promise.resolve(data);
     if (p.action === "update") {
       const r = data[p.sheet === "Inquiries" ? "inquiries" : "bookings"].find(x => x.id === p.id);
-      if (p.status) r.status = p.status;
-      if (p.notes !== undefined) r.notes = p.notes;
+      if (r) {
+        if (p.status) r.status = p.status;
+        if (p.notes !== undefined) r.notes = p.notes;
+        if (p.technician !== undefined) r.technician = p.technician;
+        if (p.amount !== undefined) r.amount = p.amount;
+        if (p.payment) r.payment = p.payment;
+      }
     }
     if (p.action === "add") data.bookings.push({ ...p, status: "Confirmed", received: new Date().toISOString(), notes: "" });
     return Promise.resolve({ ok: true });
