@@ -104,26 +104,27 @@ window.KV_SHOW_STATUS = (el, { id, title, detail, waUrl, warn = false, shareFile
     card.append(sbtn);
   }
 
-  if (waUrl) {
-    const p = document.createElement("p");
-    p.textContent = "Did WhatsApp not open automatically? ";
-    const a = document.createElement("a");
-    a.href = waUrl;
-    a.target = "_blank";
-    a.rel = "noopener noreferrer";
-    a.textContent = "Open WhatsApp now";
-    a.onclick = () => window.KV_TRACK("whatsapp_fallback_click", { ref: id || "" });
-    p.append(a);
-    card.append(p);
-  }
-
-  if (trackLink) {
-    const tp = document.createElement("p");
-    const ta = document.createElement("a");
-    ta.href = trackLink;
-    ta.textContent = "Track or reschedule this booking →";
-    tp.append(ta);
-    card.append(tp);
+  if (waUrl || trackLink) {
+    const actRow = document.createElement("div");
+    actRow.className = "row";
+    if (waUrl) {
+      const a = document.createElement("a");
+      a.className = "btn wa sm";
+      a.href = waUrl;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.textContent = "Open WhatsApp now";
+      a.onclick = () => window.KV_TRACK("whatsapp_fallback_click", { ref: id || "" });
+      actRow.append(a);
+    }
+    if (trackLink) {
+      const ta = document.createElement("a");
+      ta.className = "btn alt sm";
+      ta.href = trackLink;
+      ta.textContent = "Track / reschedule →";
+      actRow.append(ta);
+    }
+    card.append(actRow);
   }
 
   el.append(card);

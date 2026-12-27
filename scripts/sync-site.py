@@ -14,7 +14,7 @@ BASE_URL = "https://vigupta9246.github.io/KASTHIVO/"
 PHONE = "917031245975"
 PHONE_DISPLAY = "+91 70312 45975"
 EMAIL = "info@kasthivo.com"
-VER = "5"
+VER = "6"
 
 def make_header(root, active_rel):
     home = f"{root}index.html" if root else "index.html"
@@ -108,6 +108,8 @@ def main():
         root = "../" if "/" in rel else ""
         active = "blog/" if rel == "blog/index.html" else rel
         h = open(p, encoding="utf-8").read()
+        if 'http-equiv="refresh"' in h.lower():
+            continue
         orig = h
 
         # Sync header & footer
