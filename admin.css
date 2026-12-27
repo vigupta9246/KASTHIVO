@@ -73,3 +73,5 @@ dialog label{font-size:.82rem;font-weight:700;display:grid;gap:4px}
 .stat:nth-child(4),.card:nth-child(4){animation-delay:.21s}
 .card:hover,.stat:hover{transform:translateY(-3px);box-shadow:0 12px 28px #2a1c1422}
 @media(prefers-reduced-motion:reduce){.stat,.card{animation:none;transition:none}}
+.money{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.money input:first-child{grid-column:1/-1}
