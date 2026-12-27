@@ -642,3 +642,8 @@ footer ul a:hover { color: var(--amber); text-decoration: underline; }
 .slider.in-card button{top:50%;transform:translateY(-50%);width:36px;height:36px;min-height:0;padding:0;font-size:24px}
 .slider.in-card .count{position:absolute;bottom:8px;right:8px;margin:0;padding:2px 10px;border-radius:99px;background:#000a;color:#fff;font-size:.78rem}
 .slider .track img{object-fit:contain}
+.slider.hero-slide{max-width:none;width:100%;margin:0;align-self:center}
+.slider.hero-slide .track{background:#efe8dd;border-radius:14px;box-shadow:0 20px 50px #0006}
+.slider.hero-slide .track img{aspect-ratio:4/3;margin:0;border-radius:0;object-fit:contain}
+.slider.hero-slide button{top:50%;transform:translateY(-50%);width:38px;height:38px;min-height:0;padding:0;font-size:24px}
+.slider.hero-slide .count{position:absolute;bottom:10px;right:10px;margin:0;padding:2px 10px;border-radius:99px;background:#000a;color:#fff;font-size:.78rem}
