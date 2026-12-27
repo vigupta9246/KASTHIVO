@@ -20,6 +20,7 @@ Edit **`config.js`** to update site-wide settings across all 33 pages in one pla
    - Execute as: **Me**
    - Who has access: **Anyone**
 4. Copy the Web App URL into `window.KV_CONFIG.sheetUrl` inside `config.js`.
+   - When deploying (or updating) `Code.gs`, approve Google Drive permission once so optional customer photos save privately to your **`KASTHIVO Uploads`** Drive folder and links appear in the **`Photos`** column alongside the **`Map Pin`** column.
 
 ## Adding Real Reviews & Projects (`reviews-data.js`)
 

@@ -32,7 +32,7 @@ window.KV_TRACK = (eventName, params = {}) => {
 };
 
 // Safe confirmation card builder (no innerHTML interpolation of user/dynamic data)
-window.KV_SHOW_STATUS = (el, { id, title, detail, waUrl, warn = false }) => {
+window.KV_SHOW_STATUS = (el, { id, title, detail, waUrl, warn = false, shareFiles = [], shareText = "" }) => {
   if (!el) return;
   el.textContent = "";
   const card = document.createElement("div");
@@ -69,6 +69,19 @@ window.KV_SHOW_STATUS = (el, { id, title, detail, waUrl, warn = false }) => {
     const p = document.createElement("p");
     p.textContent = detail;
     card.append(p);
+  }
+
+  const canShareFiles = Array.isArray(shareFiles) && shareFiles.length > 0 && navigator.canShare && navigator.canShare({ files: shareFiles });
+  if (canShareFiles) {
+    const sbtn = document.createElement("button");
+    sbtn.type = "button";
+    sbtn.className = "btn wa sm";
+    sbtn.textContent = "Share photo" + (shareFiles.length > 1 ? "s" : "") + " + details to WhatsApp";
+    sbtn.onclick = () => {
+      navigator.share({ files: shareFiles, text: shareText || "" }).catch(() => {});
+      window.KV_TRACK("whatsapp_share_files", { ref: id || "", count: shareFiles.length });
+    };
+    card.append(sbtn);
   }
 
   if (waUrl) {
