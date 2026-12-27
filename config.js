@@ -1,12 +1,29 @@
 // KASTHIVO single source of truth configuration.
-// Update phone, Google Apps Script URL, email, social links, or GA4 ID in this ONE file.
+// Update phone, Google Apps Script URL, email, social links, UPI, GA4/Clarity/Turnstile in this ONE file.
 window.KV_CONFIG = {
   phone: "917031245975",
   phoneDisplay: "+91 70312 45975",
-  sheetUrl: "https://script.google.com/macros/s/AKfycbwLimtRNho041cAdB9oTFYEqPmeHUj1t4NYzPoqb9aiR6Nh7mMhi_kfdyHAPMZqI8Hm/exec", // Paste deployed Google Apps Script Web App URL here
-  email: "info@kasthivo.com", // Business email (shown in footer/contact)
+  sheetUrl: "https://script.google.com/macros/s/AKfycbwLimtRNho041cAdB9oTFYEqPmeHUj1t4NYzPoqb9aiR6Nh7mMhi_kfdyHAPMZqI8Hm/exec",
+  email: "info@kasthivo.com",
   hours: "10 AM – 7 PM (Daily visits across Delhi NCR)",
-  gaId: "",     // Optional GA4 Measurement ID, e.g. "G-XXXXXXXXXX"
+  // Optional business trust badges (leave blank to keep default wording)
+  warrantyNote: "",        // e.g. "30-day workmanship warranty on repaired parts"
+  visitFeeNote: "",        // e.g. "Inspection fee adjusted in final repair bill"
+  // Optional payment & review links (stays hidden until filled in)
+  upiId: "",               // e.g. "kasthivo@upi"
+  upiName: "KASTHIVO",
+  razorpayKeyId: "",       // Optional future online payment gateway key
+  googleReviewsUrl: "",    // e.g. "https://g.page/r/XXXX/review"
+  // Optional analytics & bot protection (zero external scripts load while blank)
+  gaId: "",                // e.g. "G-XXXXXXXXXX"
+  clarityId: "",           // e.g. Microsoft Clarity project ID
+  metaPixelId: "",         // e.g. Meta Pixel ID
+  turnstileSiteKey: "",    // Optional Cloudflare Turnstile site key
+  // Optional custom domain (used in docs/sync script)
+  siteUrl: "https://vigupta9246.github.io/KASTHIVO/",
+  // Optional holiday / weekly-off preview (server enforces in Code.gs too)
+  blockedDates: [],        // e.g. ["2027-01-26"]
+  closedWeekdays: [],      // e.g. [0] for Sunday
   social: {
     instagram: "",
     facebook: "",
@@ -21,7 +38,7 @@ window.KV_ID = prefix => {
   return prefix + "-" + ist + "-" + Math.random().toString(36).slice(2, 6).toUpperCase();
 };
 
-// Lightweight conversion event helper (no external calls unless gaId is configured)
+// Lightweight conversion event helper (no external calls unless gaId/metaPixelId configured)
 window.KV_TRACK = (eventName, params = {}) => {
   window.dataLayer = window.dataLayer || [];
   const payload = Object.assign({ event: eventName, page_path: location.pathname }, params);
@@ -29,10 +46,13 @@ window.KV_TRACK = (eventName, params = {}) => {
   if (typeof window.gtag === "function") {
     window.gtag("event", eventName, payload);
   }
+  if (typeof window.fbq === "function") {
+    try { window.fbq("trackCustom", eventName, payload); } catch {}
+  }
 };
 
 // Safe confirmation card builder (no innerHTML interpolation of user/dynamic data)
-window.KV_SHOW_STATUS = (el, { id, title, detail, waUrl, warn = false, shareFiles = [], shareText = "" }) => {
+window.KV_SHOW_STATUS = (el, { id, title, detail, waUrl, warn = false, shareFiles = [], shareText = "", trackLink = "" }) => {
   if (!el) return;
   el.textContent = "";
   const card = document.createElement("div");
@@ -86,7 +106,7 @@ window.KV_SHOW_STATUS = (el, { id, title, detail, waUrl, warn = false, shareFile
 
   if (waUrl) {
     const p = document.createElement("p");
-    p.textContent = 'Did WhatsApp not open automatically? ';
+    p.textContent = "Did WhatsApp not open automatically? ";
     const a = document.createElement("a");
     a.href = waUrl;
     a.target = "_blank";
@@ -97,10 +117,19 @@ window.KV_SHOW_STATUS = (el, { id, title, detail, waUrl, warn = false, shareFile
     card.append(p);
   }
 
+  if (trackLink) {
+    const tp = document.createElement("p");
+    const ta = document.createElement("a");
+    ta.href = trackLink;
+    ta.textContent = "Track or reschedule this booking →";
+    tp.append(ta);
+    card.append(tp);
+  }
+
   el.append(card);
 };
 
-// Optional GA4 loader (only runs when gaId is filled in above)
+// Optional analytics loaders (only run when real IDs are set above)
 if (window.KV_CONFIG.gaId) {
   window.dataLayer = window.dataLayer || [];
   window.gtag = function () { window.dataLayer.push(arguments); };
@@ -112,7 +141,15 @@ if (window.KV_CONFIG.gaId) {
   document.head.append(s);
 }
 
-// Hydrate shared phone, WhatsApp, email, and social links on every page
+if (window.KV_CONFIG.clarityId) {
+  ((c, l, a, r, i, t, y) => {
+    c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); };
+    t = l.createElement(r); t.async = 1; t.src = "https://www.clarity.ms/tag/" + encodeURIComponent(i);
+    y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
+  })(window, document, "clarity", "script", window.KV_CONFIG.clarityId);
+}
+
+// Hydrate shared phone, WhatsApp, email, social links, trust notes, Google Reviews CTA, and PWA SW
 (() => {
   const cfg = window.KV_CONFIG;
   const social = Object.assign({}, cfg.social);
@@ -159,6 +196,29 @@ if (window.KV_CONFIG.gaId) {
         el.hidden = true;
       }
     });
+
+    document.querySelectorAll("[data-google-reviews]").forEach(el => {
+      if (cfg.googleReviewsUrl) {
+        el.href = cfg.googleReviewsUrl;
+        el.hidden = false;
+      } else {
+        el.hidden = true;
+      }
+    });
+
+    document.querySelectorAll("[data-warranty-note]").forEach(el => {
+      if (cfg.warrantyNote) { el.textContent = cfg.warrantyNote; el.hidden = false; }
+    });
+    document.querySelectorAll("[data-visit-fee-note]").forEach(el => {
+      if (cfg.visitFeeNote) { el.textContent = cfg.visitFeeNote; el.hidden = false; }
+    });
+
+    // Register PWA Service Worker when served over HTTPS or localhost (skip on admin.html)
+    if ("serviceWorker" in navigator && !location.pathname.endsWith("/admin.html") && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+      const cfgScript = document.querySelector('script[src*="config.js"]');
+      const base = cfgScript ? cfgScript.getAttribute("src").replace(/config\.js.*$/, "") : "";
+      navigator.serviceWorker.register(base + "sw.js").catch(() => {});
+    }
   };
 
   if (document.readyState === "loading") {

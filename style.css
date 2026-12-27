@@ -656,3 +656,93 @@ footer ul a:hover { color: var(--amber); text-decoration: underline; }
 .slider.hero-slide .count{position:absolute;bottom:26px;right:22px;margin:0;padding:3px 12px;border-radius:99px;background:#000a;color:#fff;font-size:.78rem}
 .slider.hero-slide .slider-progress{display:block;position:absolute;left:28px;right:28px;bottom:14px;height:3px;padding:0;border:0;border-radius:3px;background:#ffffff40;overflow:hidden;z-index:2}
 .slider.hero-slide .slider-progress::after{content:"";display:block;height:100%;width:var(--p,9%);background:#f0a557;transition:width .5s}
+
+/* Language Toggle Button */
+.lang-btn{
+  background:transparent;color:var(--cream);border:1px solid #f7f2e955;
+  border-radius:99px;padding:6px 12px;font:700 .8rem Manrope,system-ui,sans-serif;
+  cursor:pointer;white-space:nowrap;min-height:34px;transition:background-color .15s,border-color .15s;
+}
+.lang-btn:hover{border-color:var(--amber);color:var(--amber)}
+
+/* Multi-item Booking Rows */
+.extra-items{display:grid;gap:8px;margin-top:8px}
+.extra-items:empty{display:none}
+.extra-item-row{display:grid;grid-template-columns:1.2fr 1fr auto;gap:8px;align-items:center}
+.add-item-btn{
+  justify-self:start;background:#fff9f3;color:var(--rust);border:1.5px dashed var(--rust);
+  border-radius:10px;padding:8px 14px;font:700 .88rem Manrope,system-ui,sans-serif;cursor:pointer;min-height:40px;
+}
+.add-item-btn:hover{background:#fff0df}
+
+/* Booking Tracker */
+.track-card{
+  background:var(--card);border:1px solid var(--line);border-radius:20px;
+  padding:22px;margin-top:20px;box-shadow:var(--shadow-md);display:grid;gap:14px;
+}
+.track-flash{background:#e8f5ec;color:#14522d;border:1px solid #b7d7c2;padding:10px 14px;border-radius:10px;font-weight:700}
+.track-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.muted-text{color:var(--muted);font-size:.92rem}
+.status-badge{padding:5px 12px;border-radius:99px;font-size:.8rem;font-weight:800;color:#fff;background:#6b6258}
+.status-badge.s-new{background:#a9561b}
+.status-badge.s-confirmed{background:#6d3fa0}
+.status-badge.s-in-progress{background:#2563a8}
+.status-badge.s-completed{background:#146c43}
+.status-badge.s-cancelled{background:#a11d1d}
+.track-steps{
+  list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;counter-reset:ts;
+}
+.track-steps li{
+  counter-increment:ts;text-align:center;font-size:.82rem;font-weight:700;color:var(--muted);
+  padding:8px 4px;border-radius:10px;background:#efe7db;
+}
+.track-steps li::before{content:counter(ts) ". "}
+.track-steps li.done{background:#146c43;color:#fff}
+.track-dl{display:grid;grid-template-columns:130px 1fr;gap:6px 12px;font-size:.95rem}
+.track-dl dt{color:var(--muted);font-weight:600}
+.track-dl dd{font-weight:700}
+.track-actions{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:6px}
+.track-mini-form{background:#faf6ef;border:1px solid var(--line);box-shadow:none;padding:14px;border-radius:14px}
+.track-mini-form h3{font-size:1rem;margin:0}
+
+/* Blog / Guides */
+.blog-grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));margin:20px 0 30px}
+.blog-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow-sm)}
+.blog-meta{font-size:.82rem;font-weight:700;color:var(--rust);text-transform:uppercase;letter-spacing:.04em}
+.blog-card h2{font-size:1.22rem;margin:0}
+.blog-card a.btn{margin-top:auto}
+.article-body h2{margin-top:28px}
+.article-body ul,.article-body ol{margin:10px 0 16px 22px;display:grid;gap:6px}
+
+/* Interactive Delhi NCR SVG Map */
+.ncr-map-box{
+  background:var(--card);border:1px solid var(--line);border-radius:20px;
+  padding:20px;margin:20px 0;box-shadow:var(--shadow-sm);text-align:center;
+}
+.ncr-map{width:100%;max-width:640px;height:auto;display:block;margin:0 auto}
+.ncr-pin circle{fill:var(--rust);transition:transform .15s,fill .15s;transform-box:fill-box;transform-origin:center}
+.ncr-pin:hover circle,.ncr-pin:focus circle{fill:#146c43;transform:scale(1.22)}
+.ncr-pin text{font:700 12px Manrope,system-ui,sans-serif;fill:var(--ink)}
+
+/* B2B / Corporate Benefits */
+.b2b-grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));margin:20px 0 28px}
+.b2b-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow-sm)}
+.b2b-card h3{font-size:1.05rem;margin-bottom:6px;color:var(--rust)}
+
+/* Optional Google Reviews Banner */
+.g-rev-banner{
+  background:#fff9f0;border:1px solid #f0d7b5;border-radius:16px;padding:16px 20px;
+  margin:18px 0;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;
+}
+.g-rev-banner[hidden]{display:none}
+.trust-extra{margin-top:10px;font-size:.88rem;color:#f5d3a7;font-weight:600}
+.trust-extra[hidden]{display:none}
+
+@media(max-width:760px){
+  .extra-item-row{grid-template-columns:1fr;gap:6px}
+  .track-actions{grid-template-columns:1fr}
+  .track-steps{grid-template-columns:repeat(2,1fr)}
+  .track-dl{grid-template-columns:1fr}
+  header nav.open .lang-btn{display:block;width:100%;margin:8px 0 4px;padding:10px}
+  header nav:not(.open) .lang-btn{display:none}
+}
