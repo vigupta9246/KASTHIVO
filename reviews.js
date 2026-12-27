@@ -1,93 +1,179 @@
+// KASTHIVO Customer Reviews — direct backend submission (Pending -> Admin Approval -> Public)
 (() => {
-  const el = (t, text, cls) => {
+  const el = (t, props = {}, ...kids) => {
     const e = document.createElement(t);
-    if (text) e.textContent = text;
-    if (cls) e.className = cls;
+    if (typeof props === "string") e.textContent = props;
+    else Object.assign(e, props);
+    e.append(...kids.filter(Boolean));
     return e;
   };
   const stars = n => "★".repeat(n) + "☆".repeat(5 - n);
+  const RATING_TEXT = { 1: "1 / 5 — Poor", 2: "2 / 5 — Fair", 3: "3 / 5 — Average", 4: "4 / 5 — Good", 5: "5 / 5 — Excellent" };
   const list = document.getElementById("reviews");
   const proj = document.getElementById("projects");
   const cfg = window.KV_CONFIG || {};
-  const PHONE = cfg.phone || "917031245975";
+  const URL_ = window.KV_SHEET_URL || cfg.sheetUrl || "";
 
-  if (list && typeof REVIEWS !== "undefined" && REVIEWS.length) {
-    const avg = REVIEWS.reduce((a, r) => a + r.rating, 0) / REVIEWS.length;
+  function renderApprovedReviews(items) {
+    if (!list || !items.length) return;
+    const avg = items.reduce((a, r) => a + (Number(r.rating) || 5), 0) / items.length;
     const summary = document.getElementById("summary");
     if (summary) {
-      summary.textContent = avg.toFixed(1) + " out of 5, from " + REVIEWS.length + (REVIEWS.length > 1 ? " reviews" : " review");
+      summary.textContent = `${avg.toFixed(1)} out of 5, from ${items.length} verified ${items.length > 1 ? "reviews" : "review"}`;
     }
-    list.replaceChildren(...[...REVIEWS].sort((a, b) => b.date.localeCompare(a.date)).map(r => {
-      const c = el("article", "", "card");
-      const s = el("p", stars(r.rating), "stars");
-      s.setAttribute("aria-label", r.rating + " out of 5");
-      c.append(s, el("p", r.text), el("strong", r.name), el("p", [r.service, r.area, r.date].filter(Boolean).join(", ")));
-      return c;
+    list.replaceChildren(...[...items].sort((a, b) => String(b.date || "").localeCompare(String(a.date || ""))).map(r => {
+      const s = el("p", { className: "stars", textContent: stars(Math.max(1, Math.min(5, Number(r.rating) || 5))) });
+      s.setAttribute("aria-label", `${r.rating} out of 5`);
+      const badge = r.verified ? el("span", { className: "rv-verified", textContent: "✓ Verified Booking" }) : null;
+      return el("article", { className: "card" },
+        el("div", { className: "rv-card-top" }, s, badge),
+        el("p", { textContent: r.text }),
+        el("strong", { textContent: r.name }),
+        el("p", { className: "rv-meta", textContent: [r.service, r.area, r.date].filter(Boolean).join(" · ") })
+      );
     }));
 
-    // Auto-inject real AggregateRating JSON-LD only when verified reviews exist (never fake ratings!)
-    if (!document.getElementById("kv-rating-ld")) {
-      const ld = document.createElement("script");
+    // Auto-inject real AggregateRating JSON-LD only for real approved reviews
+    let ld = document.getElementById("kv-rating-ld");
+    if (!ld) {
+      ld = document.createElement("script");
       ld.id = "kv-rating-ld";
       ld.type = "application/ld+json";
-      ld.textContent = JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "HomeAndConstructionBusiness",
-        "@id": "https://vigupta9246.github.io/KASTHIVO/#business",
-        "name": "KASTHIVO",
-        "aggregateRating": {
-          "@type": "AggregateRating",
-          "ratingValue": Number(avg.toFixed(1)),
-          "reviewCount": REVIEWS.length,
-          "bestRating": 5,
-          "worstRating": 1
-        }
-      });
       document.head.append(ld);
     }
+    ld.textContent = JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "HomeAndConstructionBusiness",
+      "@id": "https://vigupta9246.github.io/KASTHIVO/#business",
+      "name": "KASTHIVO",
+      "aggregateRating": {
+        "@type": "AggregateRating",
+        "ratingValue": Number(avg.toFixed(1)),
+        "reviewCount": items.length,
+        "bestRating": 5,
+        "worstRating": 1
+      }
+    });
   }
 
+  // Render static reviews first (if any), then merge live Admin-Approved reviews
+  const staticList = (typeof REVIEWS !== "undefined" && Array.isArray(REVIEWS)) ? REVIEWS : [];
+  if (staticList.length) renderApprovedReviews(staticList);
+
+  if (URL_) {
+    fetch(URL_, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "reviews_public" })
+    }).then(r => r.json()).then(res => {
+      if (res && res.ok && Array.isArray(res.reviews) && res.reviews.length) {
+        renderApprovedReviews([...res.reviews, ...staticList]);
+      }
+    }).catch(() => {});
+  }
+
+  // Completed projects block
   if (proj && typeof PROJECTS !== "undefined" && PROJECTS.length) {
     proj.replaceChildren(...PROJECTS.map(p => {
-      const c = el("article", "", "card");
-      const ba = el("div", "", "ba");
-      [["before", "Before"], ["after", "After"]].forEach(([k, label]) => {
-        const f = el("figure");
-        const i = el("img");
-        i.src = p[k];
-        i.alt = p.title + ", " + label.toLowerCase();
-        i.loading = "lazy";
-        f.append(i, el("figcaption", label));
-        ba.append(f);
-      });
-      c.append(ba, el("h3", p.title), el("p", p.text), el("p", p.area));
-      return c;
+      const ba = el("div", { className: "ba" }, ...[["before", "Before"], ["after", "After"]].map(([k, label]) =>
+        el("figure", {},
+          el("img", { src: p[k], alt: p.title + ", " + label.toLowerCase(), loading: "lazy" }),
+          el("figcaption", { textContent: label })
+        )
+      ));
+      return el("article", { className: "card" }, ba, el("h3", { textContent: p.title }), el("p", { textContent: p.text }), el("p", { textContent: p.area }));
     }));
   }
 
+  // Direct Moderated Review Form
   const form = document.getElementById("rform");
   if (!form) return;
-  form.onsubmit = e => {
+
+  // Prefill from personalized Admin review link (?booking=KV-...&service=...&area=...)
+  const qs = new URLSearchParams(location.search);
+  if (qs.get("booking")) form.booking_id.value = qs.get("booking").toUpperCase();
+  if (qs.get("area")) form.area.value = qs.get("area");
+  if (qs.get("name")) form.name.value = qs.get("name");
+  if (qs.get("service")) {
+    const target = qs.get("service").toLowerCase();
+    const match = [...form.service.options].find(o => o.value.toLowerCase() === target || o.text.toLowerCase() === target);
+    if (match) form.service.value = match.value;
+  }
+
+  // Interactive 5-Star Picker
+  const ratingIn = document.getElementById("rRating");
+  const starTxt = document.getElementById("starTxt");
+  const starBtns = [...document.querySelectorAll("#starPicker button[data-star]")];
+  const setRating = n => {
+    ratingIn.value = String(n);
+    starBtns.forEach(b => b.classList.toggle("on", Number(b.dataset.star) <= n));
+    if (starTxt) starTxt.textContent = RATING_TEXT[n] || "Tap a star";
+  };
+  starBtns.forEach(b => {
+    b.onclick = () => setRating(Number(b.dataset.star));
+  });
+
+  const out = document.getElementById("rstatus");
+  const showMsg = (msg, isWarn = false, refId = "") => {
+    if (!out) return;
+    const card = el("div", { className: "status-card" + (isWarn ? " warn" : "") },
+      refId && el("div", { className: "status-id" }, el("strong", { textContent: "Review Submitted!" }), el("code", { textContent: refId })),
+      el("p", { textContent: msg })
+    );
+    out.replaceChildren(card);
+  };
+
+  form.onsubmit = async e => {
     e.preventDefault();
-    const d = Object.fromEntries(new FormData(form));
-    const msg = [
-      "*KASTHIVO - customer review*",
-      "Name: " + d.name,
-      "Area: " + d.area,
-      "Service: " + d.service,
-      "Rating: " + d.rating + "/5",
-      "Feedback: " + d.text,
-      "I agree to publish this with my name and area."
-    ].join("\n");
-    const url = "https://wa.me/" + PHONE + "?text=" + encodeURIComponent(msg);
-    if (window.KV_TRACK) window.KV_TRACK("review_submit", { rating: Number(d.rating), service: d.service });
-    if (window.KV_SHOW_STATUS) {
-      window.KV_SHOW_STATUS(document.getElementById("rstatus"), {
-        title: "Review ready!",
-        detail: 'Tap "Send" in WhatsApp to share your feedback with our team.',
-        waUrl: url
-      });
+    const rating = Number(ratingIn.value) || 0;
+    if (rating < 1 || rating > 5) {
+      showMsg("Please tap a star rating (1 to 5 stars) before submitting.", true);
+      return;
     }
-    window.open(url, "_blank", "noopener,noreferrer");
+    if (!URL_) {
+      showMsg("Review submission backend is not connected yet. Please try again shortly.", true);
+      return;
+    }
+    const btn = document.getElementById("rSubmitBtn");
+    btn.disabled = true;
+    btn.textContent = "Submitting review...";
+    if (out) out.textContent = "";
+
+    try {
+      const payload = {
+        action: "review_submit",
+        website: form.website ? form.website.value : "",
+        name: form.name.value.trim(),
+        area: form.area.value.trim(),
+        service: form.service.value,
+        booking_id: form.booking_id.value.trim().toUpperCase(),
+        rating,
+        text: form.text.value.trim(),
+        consent: form.consent.checked ? "true" : "false"
+      };
+      const res = await (await fetch(URL_, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      })).json();
+      if (res.error === "auth") {
+        throw new Error("Review server update is pending deployment. Please ask the site admin to redeploy Apps Script.");
+      }
+      if (res.error) throw new Error(res.error);
+
+      if (window.KV_TRACK) window.KV_TRACK("review_submitted", { rating, service: payload.service });
+      showMsg(
+        res.message || "Thank you! Your review has been submitted successfully and will appear on this page once approved by our team.",
+        false,
+        res.id || ""
+      );
+      form.reset();
+      setRating(0);
+      if (starTxt) starTxt.textContent = "Tap a star";
+    } catch (err) {
+      showMsg(err.message || "Could not submit review right now. Please try again.", true);
+    }
+    btn.disabled = false;
+    btn.textContent = "Submit Review";
   };
 })();
