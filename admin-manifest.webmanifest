@@ -1,0 +1,24 @@
+{
+  "name": "KASTHIVO Admin Studio",
+  "short_name": "KV Admin",
+  "description": "Mobile-first operations and booking dashboard for Team KASTHIVO.",
+  "start_url": "./admin.html",
+  "scope": "./admin.html",
+  "display": "standalone",
+  "background_color": "#160f0b",
+  "theme_color": "#160f0b",
+  "icons": [
+    {
+      "src": "./images/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./images/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
