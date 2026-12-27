@@ -5,6 +5,9 @@
   const PHONE = cfg.phone || "917031245975";
   const SHEET_URL = window.KV_SHEET_URL || cfg.sheetUrl || "";
 
+  const photosCtrl = window.KV_EXTRAS ? window.KV_EXTRAS.initPhotos(f.querySelector("[data-photo-uploader]")) : null;
+  const locCtrl = window.KV_EXTRAS ? window.KV_EXTRAS.initLocation(f.querySelector("[data-loc-picker]")) : null;
+
   f.phone.maxLength = 10;
   f.phone.oninput = () => {
     let v = f.phone.value.replace(/\D/g, "");
@@ -19,13 +22,19 @@
 
     d.type = "inquiry";
     d.id = window.KV_ID ? window.KV_ID("KQ") : "KQ-" + Date.now();
+    const loc = locCtrl ? locCtrl.getLocation() : null;
+    if (loc) d.location_url = loc.url;
+    const photoItems = photosCtrl ? photosCtrl.getItems() : [];
+    const photoFiles = photosCtrl ? photosCtrl.getFiles() : [];
 
     if (SHEET_URL) {
+      const payload = Object.assign({}, d, { photos: photoItems });
       fetch(SHEET_URL, {
         method: "POST",
         mode: "no-cors",
-        keepalive: true,
-        body: new URLSearchParams(d)
+        keepalive: photoItems.length === 0,
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
       }).catch(() => {});
     }
 
@@ -34,17 +43,29 @@
       "Ref: " + d.id,
       "Name: " + d.name,
       "Mobile: " + d.phone,
-      "Problem: " + d.problem
-    ].join("\n");
+      loc ? "Map pin: " + loc.url : "",
+      "Problem: " + d.problem,
+      photoFiles.length ? "Photos selected: " + photoFiles.length : ""
+    ].filter(Boolean).join("\n");
     const url = "https://wa.me/" + PHONE + "?text=" + encodeURIComponent(msg);
 
-    if (window.KV_TRACK) window.KV_TRACK("estimate_submit", { ref: d.id });
+    if (window.KV_TRACK) {
+      window.KV_TRACK("estimate_submit", { ref: d.id, has_location: Boolean(loc), photo_count: photoFiles.length });
+    }
+    const detail = photoFiles.length
+      ? (SHEET_URL
+          ? 'Tap "Send" in WhatsApp. ' + photoFiles.length + ' photo(s) uploaded with your request.'
+          : 'Tap "Send" in WhatsApp and attach your ' + photoFiles.length + ' photo(s) (or use the Share button below on mobile).')
+      : 'Tap "Send" in WhatsApp and attach a clear photo of the furniture.';
+
     if (window.KV_SHOW_STATUS) {
       window.KV_SHOW_STATUS(document.getElementById("istatus"), {
         id: d.id,
         title: "Estimate request ready!",
-        detail: 'Tap "Send" in WhatsApp and attach a clear photo of the furniture.',
-        waUrl: url
+        detail,
+        waUrl: url,
+        shareFiles: photoFiles,
+        shareText: msg
       });
     }
     window.open(url, "_blank", "noopener,noreferrer");

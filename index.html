@@ -68,8 +68,29 @@
 <label>Area / locality<input name="area" required placeholder="e.g. Laxmi Nagar"></label>
 <label>Visit date<input name="date" type="date" required></label>
 <label>Time<select name="time" required><option value="10 AM - 1 PM">10 AM - 1 PM</option><option value="1 PM - 4 PM">1 PM - 4 PM</option><option value="4 PM - 7 PM">4 PM - 7 PM</option></select></label>
-<label class="full">Full address (optional)<input name="address" autocomplete="street-address"></label>
-<label class="full">Describe the problem<textarea name="problem" rows="3" required></textarea></label>
+<label class="full">Full address (optional)<input name="address" autocomplete="street-address" placeholder="House/flat no., floor, landmark"></label>
+<div class="loc-box full" data-loc-picker>
+<input type="hidden" name="location_lat">
+<input type="hidden" name="location_lng">
+<input type="hidden" name="location_url">
+<div class="loc-row">
+<button type="button" class="loc-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>Use my current location</button>
+<div class="loc-chip" hidden><span class="loc-info"></span><a class="loc-map" target="_blank" rel="noopener noreferrer">View map</a><button type="button" class="loc-rm">Remove</button></div>
+</div>
+<p class="loc-msg" role="status"></p>
+</div>
+<label class="full">Describe the problem<textarea name="problem" rows="3" required placeholder="e.g. 3-seater sofa seat sagging, need foam &amp; fabric change"></textarea></label>
+<div class="upload-box full" data-photo-uploader>
+<span class="upload-label">Upload furniture photos (optional)</span>
+<label class="upload-drop" for="book-photos">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+<strong>Tap to add photo or drag &amp; drop</strong>
+<small>Up to 3 photos · JPG, PNG or WebP · Auto-compressed for fast upload</small>
+</label>
+<input id="book-photos" class="upload-input" type="file" accept="image/*" multiple>
+<div class="photo-list"></div>
+<p class="upload-msg" role="status"></p>
+</div>
 <button class="btn full" type="submit">Send booking on WhatsApp</button>
 <p id="status" class="full" role="status"></p>
 </form></div></section>
@@ -130,6 +151,7 @@
 </div></footer>
 <a class="btn float" data-wa data-wa-src="float" href="https://wa.me/917031245975" target="_blank" rel="noopener noreferrer">WhatsApp</a>
 <script src="config.js"></script>
+<script src="form-extras.js"></script>
 <script src="booking.js"></script>
 <script src="service.js"></script>
 <script src="fx.js"></script>

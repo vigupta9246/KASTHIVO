@@ -1,4 +1,4 @@
-// Booking form handler for index.html (IST timezone, live slot check, safe confirmation card).
+// Booking form handler for index.html (IST timezone, live slot check, photo upload, GPS map pin, safe confirmation card).
 (() => {
   const form = document.getElementById("form");
   const statusEl = document.getElementById("status");
@@ -8,6 +8,9 @@
   const PHONE = cfg.phone || "";
   const SHEET_URL = window.KV_SHEET_URL || cfg.sheetUrl || "";
   const SLOT_HOURS = [10, 13, 16];
+
+  const photosCtrl = window.KV_EXTRAS ? window.KV_EXTRAS.initPhotos(form.querySelector("[data-photo-uploader]")) : null;
+  const locCtrl = window.KV_EXTRAS ? window.KV_EXTRAS.initLocation(form.querySelector("[data-loc-picker]")) : null;
 
   const getISTParts = (d = new Date()) => {
     const fmt = new Intl.DateTimeFormat("en-CA", {
@@ -90,7 +93,6 @@
         statusEl.textContent = "";
       }
     } catch {
-      // Slot lookup unavailable; allow request and confirm manually on WhatsApp
       statusEl.textContent = "";
     }
   };
@@ -135,14 +137,20 @@
 
     d.type = "booking";
     d.id = window.KV_ID ? window.KV_ID("KV") : "KV-" + Date.now();
+    const loc = locCtrl ? locCtrl.getLocation() : null;
+    if (loc) d.location_url = loc.url;
+    const photoItems = photosCtrl ? photosCtrl.getItems() : [];
+    const photoFiles = photosCtrl ? photosCtrl.getFiles() : [];
 
     let sheetNotice = "";
     if (SHEET_URL) {
+      const payload = Object.assign({}, d, { photos: photoItems });
       fetch(SHEET_URL, {
         method: "POST",
         mode: "no-cors",
-        keepalive: true,
-        body: new URLSearchParams(d)
+        keepalive: photoItems.length === 0,
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
       }).catch(() => {
         sheetNotice = " Note: please be sure to tap Send in WhatsApp so we receive your request.";
       });
@@ -157,17 +165,34 @@
       "Date: " + d.date + " (" + d.time + ")",
       "Area: " + d.area,
       d.address ? "Address: " + d.address : "",
-      "Problem: " + d.problem
+      loc ? "Map pin: " + loc.url : "",
+      "Problem: " + d.problem,
+      photoFiles.length ? "Photos selected: " + photoFiles.length + " (sending/attaching)" : ""
     ].filter(Boolean).join("\n");
 
     const url = "https://wa.me/" + PHONE + "?text=" + encodeURIComponent(msg);
-    if (window.KV_TRACK) window.KV_TRACK("booking_submit", { service: d.service, area: d.area });
+    if (window.KV_TRACK) {
+      window.KV_TRACK("booking_submit", {
+        service: d.service,
+        area: d.area,
+        has_location: Boolean(loc),
+        photo_count: photoFiles.length
+      });
+    }
+
+    const photoHint = photoFiles.length
+      ? (SHEET_URL
+          ? " " + photoFiles.length + " photo(s) uploaded with your booking. You can also share them directly to WhatsApp below."
+          : " Selected " + photoFiles.length + " photo(s) — tap Share below on mobile or attach them inside WhatsApp.")
+      : " Attach a photo in WhatsApp if helpful.";
 
     window.KV_SHOW_STATUS(statusEl, {
       id: d.id,
       title: "Booking ready!",
-      detail: 'Tap "Send" in WhatsApp to confirm ' + d.service + ' on ' + d.date + ' (' + d.time + '). Attach a photo if possible.' + sheetNotice,
-      waUrl: url
+      detail: 'Tap "Send" in WhatsApp to confirm ' + d.service + ' on ' + d.date + ' (' + d.time + ').' + photoHint + sheetNotice,
+      waUrl: url,
+      shareFiles: photoFiles,
+      shareText: msg
     });
 
     window.open(url, "_blank", "noopener,noreferrer");
