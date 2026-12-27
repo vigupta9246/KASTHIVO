@@ -1,7 +1,7 @@
 document.querySelectorAll("[data-slider]").forEach(box => {
   const track = box.querySelector(".track"), prev = box.querySelector(".prev"), next = box.querySelector(".next"), count = box.querySelector(".count");
   const total = track.children.length, auto = Number(box.dataset.auto) || 0;
-  const index = () => Math.round(track.scrollLeft / track.clientWidth);
+  const index = () => track.clientWidth ? Math.round(track.scrollLeft / track.clientWidth) : 0;
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const show = i => track.scrollTo({ left: i * track.clientWidth, behavior: calm ? "auto" : "smooth" });
   const update = () => {
