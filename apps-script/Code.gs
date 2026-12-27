@@ -18,8 +18,33 @@ const MAX_PHOTOS = 3;
 const MAX_PHOTO_BYTES = 1500000; // ~1.5 MB per compressed photo
 const UPLOAD_FOLDER_NAME = "KASTHIVO Uploads";
 
+// Script sheet ke andar bani ho ya alag, dono mein chalega.
+function book_() {
+  const active = SpreadsheetApp.getActiveSpreadsheet();
+  if (active) return active;
+  const props = PropertiesService.getScriptProperties();
+  const id = props.getProperty("SHEET_ID");
+  if (id) return SpreadsheetApp.openById(id);
+  const ss = SpreadsheetApp.create("KASTHIVO Bookings");
+  props.setProperty("SHEET_ID", ss.getId());
+  return ss;
+}
+
+// Editor mein upar "setup" chunkar Run dabayein: permission maangega aur Execution log mein result dikhayega.
+function setup() {
+  sheet_("Bookings");
+  sheet_("Inquiries");
+  getUploadFolder_();
+  const mail = Session.getEffectiveUser().getEmail();
+  MailApp.sendEmail(mail, "KASTHIVO setup OK", "Sheet: " + book_().getUrl());
+  const pass = PropertiesService.getScriptProperties().getProperty("ADMIN_PASSWORD") || "";
+  Logger.log("Sheet: " + book_().getUrl());
+  Logger.log("Email bheja: " + mail);
+  Logger.log(pass.length >= 10 ? "Admin password: OK" : "Admin password: ADMIN_PASSWORD (10+ characters) set karein");
+}
+
 function sheet_(name) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = book_();
   let s = ss.getSheetByName(name);
   if (!s) {
     s = ss.insertSheet(name);
@@ -148,7 +173,12 @@ function doPost(e) {
   cache.put(coolKey, "1", 60);
 
   // Save optional compressed photos to private Drive folder before acquiring Sheet lock
-  const photoUrls = savePhotos_(p.id, p.photos);
+  let photoUrls = [];
+  try {
+    photoUrls = savePhotos_(p.id, p.photos);
+  } catch (err) {
+    console.error("Photo save failed: " + err); // photo fail ho to bhi booking save ho
+  }
   const photoCell = photoUrls.join("\n");
 
   const lock = LockService.getScriptLock();
