@@ -1,4 +1,6 @@
-// Booking form handler for index.html (IST timezone, live slot check, photo upload, GPS map pin, safe confirmation card).
+// Booking form handler for index.html:
+// IST timezone, live slot/holiday check, multi-item builder, fabric/finish selector,
+// optional confirmation email, photo upload, GPS map pin, and safe confirmation card.
 (() => {
   const form = document.getElementById("form");
   const statusEl = document.getElementById("status");
@@ -8,9 +10,53 @@
   const PHONE = cfg.phone || "";
   const SHEET_URL = window.KV_SHEET_URL || cfg.sheetUrl || "";
   const SLOT_HOURS = [10, 13, 16];
+  const LOCAL_BLOCKED = Array.isArray(cfg.blockedDates) ? cfg.blockedDates : [];
+  const LOCAL_CLOSED = Array.isArray(cfg.closedWeekdays) ? cfg.closedWeekdays : [];
 
   const photosCtrl = window.KV_EXTRAS ? window.KV_EXTRAS.initPhotos(form.querySelector("[data-photo-uploader]")) : null;
   const locCtrl = window.KV_EXTRAS ? window.KV_EXTRAS.initLocation(form.querySelector("[data-loc-picker]")) : null;
+
+  // Multi-item helper (keeps Sheet schema 100% backward-compatible by joining items cleanly)
+  const addItemBtn = document.getElementById("add-item-btn");
+  const extraItemsBox = document.getElementById("extra-items");
+  const SERVICE_OPTIONS = form.service ? [...form.service.options].map(o => o.value).filter(Boolean) : [];
+  if (addItemBtn && extraItemsBox) {
+    addItemBtn.addEventListener("click", () => {
+      if (extraItemsBox.children.length >= 4) return;
+      const row = document.createElement("div");
+      row.className = "extra-item-row";
+      const sel = document.createElement("select");
+      sel.className = "extra-svc";
+      sel.setAttribute("aria-label", "Additional service");
+      SERVICE_OPTIONS.forEach(s => {
+        const opt = document.createElement("option");
+        opt.value = s; opt.textContent = s;
+        sel.append(opt);
+      });
+      const note = document.createElement("input");
+      note.type = "text"; note.className = "extra-note";
+      note.placeholder = "Qty / note (e.g. 2 chairs)";
+      const rm = document.createElement("button");
+      rm.type = "button"; rm.className = "copy-btn"; rm.textContent = "Remove";
+      rm.onclick = () => row.remove();
+      row.append(sel, note, rm);
+      extraItemsBox.append(row);
+    });
+  }
+
+  // Contextual Fabric / Polish Finish preference box
+  const finishBox = document.getElementById("finish-box");
+  const finishSel = form.querySelector('select[name="finish_pref"]');
+  const toggleFinish = () => {
+    if (!finishBox) return;
+    const val = (form.service.value || "").toLowerCase();
+    const show = /sofa|fabric|leather|chair|polish|wood|restoration|recliner|foam/.test(val);
+    finishBox.hidden = !show;
+  };
+  if (form.service) {
+    form.service.addEventListener("change", toggleFinish);
+    toggleFinish();
+  }
 
   const getISTParts = (d = new Date()) => {
     const fmt = new Intl.DateTimeFormat("en-CA", {
@@ -46,18 +92,28 @@
     }
   };
 
+  const isLocalClosed = dateStr => {
+    if (LOCAL_BLOCKED.includes(dateStr)) return true;
+    const wd = new Date(dateStr + "T12:00:00+05:30").getUTCDay();
+    return LOCAL_CLOSED.includes(wd);
+  };
+
   form.date.onchange = async () => {
     const nowIST = getISTParts();
-    const isToday = form.date.value === nowIST.date;
+    const pickedDate = form.date.value;
+    const isToday = pickedDate === nowIST.date;
     [...form.time.options].forEach((o, i) => {
       o.textContent = o.value;
       o.disabled = isToday && nowIST.hour >= SLOT_HOURS[i];
     });
+    if (isLocalClosed(pickedDate)) {
+      [...form.time.options].forEach(o => { o.disabled = true; o.textContent = o.value + " (closed)"; });
+    }
     selectFirstOpen();
 
     if (!form.time.value) {
       window.KV_SHOW_STATUS(statusEl, {
-        title: "No slots left for this date",
+        title: isLocalClosed(pickedDate) ? "We are closed on this date" : "No slots left for this date",
         detail: "Please choose another visit date.",
         warn: true
       });
@@ -69,7 +125,6 @@
       return;
     }
 
-    const pickedDate = form.date.value;
     try {
       const res = await fetch(SHEET_URL + "?date=" + encodeURIComponent(pickedDate));
       if (!res.ok) throw new Error("slot_fetch_failed");
@@ -79,13 +134,13 @@
       [...form.time.options].forEach(o => {
         if (full.includes(o.value)) {
           o.disabled = true;
-          o.textContent = o.value + " (booked)";
+          o.textContent = o.value + (data.holiday ? " (holiday)" : " (booked)");
         }
       });
       selectFirstOpen();
       if (!form.time.value) {
         window.KV_SHOW_STATUS(statusEl, {
-          title: "All slots are booked on this date",
+          title: data.holiday ? "Closed / holiday on this date" : "All slots are booked on this date",
           detail: "Please select a different date.",
           warn: true
         });
@@ -100,6 +155,7 @@
   document.querySelectorAll("[data-service]").forEach(a => {
     a.addEventListener("click", () => {
       form.service.value = a.dataset.service;
+      toggleFinish();
       if (window.KV_TRACK) window.KV_TRACK("service_card_book_click", { service: a.dataset.service });
     });
   });
@@ -135,6 +191,23 @@
       return;
     }
 
+    // Collect additional items
+    const extraList = extraItemsBox
+      ? [...extraItemsBox.querySelectorAll(".extra-item-row")].map(r => {
+          const s = r.querySelector(".extra-svc").value;
+          const n = r.querySelector(".extra-note").value.trim();
+          return s + (n ? " (" + n + ")" : "");
+        })
+      : [];
+    if (extraList.length) {
+      d.service = d.service + " + " + extraList.join(" + ");
+    }
+
+    const finishVal = finishSel && !finishBox.hidden ? finishSel.value : "";
+    if (finishVal) {
+      d.problem = d.problem.trim() + " [Material/Finish: " + finishVal + "]";
+    }
+
     d.type = "booking";
     d.id = window.KV_ID ? window.KV_ID("KV") : "KV-" + Date.now();
     const loc = locCtrl ? locCtrl.getLocation() : null;
@@ -161,7 +234,9 @@
       "Booking ID: " + d.id,
       "Name: " + d.name,
       "Mobile: " + d.phone,
+      d.customer_email ? "Email: " + d.customer_email : "",
       "Service: " + d.service,
+      finishVal ? "Finish preference: " + finishVal : "",
       "Date: " + d.date + " (" + d.time + ")",
       "Area: " + d.area,
       d.address ? "Address: " + d.address : "",
@@ -176,7 +251,8 @@
         service: d.service,
         area: d.area,
         has_location: Boolean(loc),
-        photo_count: photoFiles.length
+        photo_count: photoFiles.length,
+        items_count: 1 + extraList.length
       });
     }
 
@@ -192,7 +268,8 @@
       detail: 'Tap "Send" in WhatsApp to confirm ' + d.service + ' on ' + d.date + ' (' + d.time + ').' + photoHint + sheetNotice,
       waUrl: url,
       shareFiles: photoFiles,
-      shareText: msg
+      shareText: msg,
+      trackLink: "track.html?id=" + encodeURIComponent(d.id)
     });
 
     window.open(url, "_blank", "noopener,noreferrer");

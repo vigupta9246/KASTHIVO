@@ -24,6 +24,27 @@
       c.append(s, el("p", r.text), el("strong", r.name), el("p", [r.service, r.area, r.date].filter(Boolean).join(", ")));
       return c;
     }));
+
+    // Auto-inject real AggregateRating JSON-LD only when verified reviews exist (never fake ratings!)
+    if (!document.getElementById("kv-rating-ld")) {
+      const ld = document.createElement("script");
+      ld.id = "kv-rating-ld";
+      ld.type = "application/ld+json";
+      ld.textContent = JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "HomeAndConstructionBusiness",
+        "@id": "https://vigupta9246.github.io/KASTHIVO/#business",
+        "name": "KASTHIVO",
+        "aggregateRating": {
+          "@type": "AggregateRating",
+          "ratingValue": Number(avg.toFixed(1)),
+          "reviewCount": REVIEWS.length,
+          "bestRating": 5,
+          "worstRating": 1
+        }
+      });
+      document.head.append(ld);
+    }
   }
 
   if (proj && typeof PROJECTS !== "undefined" && PROJECTS.length) {
