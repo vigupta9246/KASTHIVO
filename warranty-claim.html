@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0807">
+<title>Warranty Claim &amp; Tracker | KASTHIVO</title>
+<meta name="description" content="Verify your booking, submit a photo-backed furniture repair warranty claim, or track your existing KASTHIVO claim status online.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="canonical" href="https://vigupta9246.github.io/KASTHIVO/warranty-claim.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="KASTHIVO">
+<meta property="og:title" content="Warranty Claim &amp; Tracker | KASTHIVO">
+<meta property="og:description" content="Verify your booking, submit a photo-backed furniture repair warranty claim, or track claim status online.">
+<meta property="og:url" content="https://vigupta9246.github.io/KASTHIVO/warranty-claim.html">
+<meta property="og:image" content="https://vigupta9246.github.io/KASTHIVO/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Warranty Claim &amp; Tracker | KASTHIVO">
+<meta name="twitter:description" content="Verify eligibility and track your KASTHIVO warranty claim online.">
+<meta name="twitter:image" content="https://vigupta9246.github.io/KASTHIVO/og-image.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://vigupta9246.github.io/KASTHIVO/"},{"@type":"ListItem","position":2,"name":"Service Warranty","item":"https://vigupta9246.github.io/KASTHIVO/warranty.html"},{"@type":"ListItem","position":3,"name":"Warranty Claim","item":"https://vigupta9246.github.io/KASTHIVO/warranty-claim.html"}]}</script>
+<link rel="stylesheet" href="style.css?v=7">
+<link rel="manifest" href="manifest.webmanifest">
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="index.html"><img src="images/logo-mark.svg" alt="KASTHIVO" width="52" height="39"><span>KASTHIVO<small>Furniture Care &amp; Restoration</small></span></a><nav aria-label="Main navigation"><a href="services.html">Services</a><a href="pricing.html">Prices</a><a href="service-areas.html">Areas</a><a href="work.html">Our work</a><a href="blog/">Guides</a><a href="track.html">Track</a><a href="contact.html">Contact</a><a class="btn" href="index.html#book">Book repair</a></nav></div></header>
+<main>
+<section><div class="wrap page">
+<p class="crumb"><a href="index.html">Home</a> / <a href="warranty.html">Service Warranty</a> / Claim Portal</p>
+<span class="eyebrow">Verified Warranty Protection</span>
+<h1>Warranty claim &amp; tracker</h1>
+<p>Every claim is verified directly against your completed, paid booking record and photo evidence stored privately in our system.</p>
+
+<div class="wc-trust">
+  <span>🔒 Booking ID + Full Mobile Match</span>
+  <span>📷 Private Photo Verification</span>
+  <span>✓ Duplicate &amp; Expiry Checked</span>
+</div>
+
+<div class="wc-tabs" role="tablist" aria-label="Warranty portal mode">
+  <button type="button" class="wc-tab active" data-wtab="file" role="tab" aria-selected="true">File a Claim</button>
+  <button type="button" class="wc-tab" data-wtab="track" role="tab" aria-selected="false">Track Claim Status</button>
+</div>
+
+<!-- TAB 1: FILE CLAIM -->
+<div id="wc-panel-file">
+  <form id="wcVerifyForm" class="wc-form">
+    <h2 class="full" style="margin:0 0 2px;font-size:1.18rem">Step 1 — Verify your completed booking</h2>
+    <label>Booking ID<input name="booking_id" required placeholder="e.g. KV-261227-ABCD" autocomplete="off"></label>
+    <label>Registered 10-digit mobile<input name="phone" type="tel" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" required placeholder="10 digit mobile number" autocomplete="tel"></label>
+    <button type="submit" class="btn full" id="wcVerifyBtn">Verify Warranty Eligibility</button>
+  </form>
+
+  <div id="wcVerifyResult" role="status"></div>
+
+  <form id="wcSubmitForm" class="wc-form" hidden>
+    <h2 class="full" style="margin:0 0 2px;font-size:1.18rem">Step 2 — Submit defect evidence</h2>
+    <label class="full">Issue category
+      <select name="issue_type" required>
+        <option value="">Select covered issue</option>
+        <option value="Repair came loose / failed">Repair came loose / failed</option>
+        <option value="Stitching / fabric issue">Stitching / fabric issue</option>
+        <option value="Foam sagging again">Foam sagging again</option>
+        <option value="Hardware / hinge / hydraulic issue">Hardware / hinge / hydraulic issue</option>
+        <option value="Polish peeling / finish issue">Polish peeling / finish issue</option>
+        <option value="Other covered defect">Other covered defect</option>
+      </select>
+    </label>
+    <label class="full">Describe the issue clearly (min 15 characters)
+      <textarea name="description" rows="3" minlength="15" maxlength="600" required placeholder="Explain what happened to the part we repaired..."></textarea>
+    </label>
+    <div class="upload-box full">
+      <span class="upload-label">Defect evidence photos (REQUIRED · 1 to 3 photos)</span>
+      <label class="upload-drop" for="wc-photos">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        <strong>Tap to upload clear photo(s) of the issue</strong>
+        <small>Up to 3 photos · JPG, PNG or WebP · Auto-compressed &amp; SHA-256 verified privately</small>
+      </label>
+      <input id="wc-photos" class="upload-input" type="file" accept="image/*" multiple>
+      <div class="photo-list" id="wcPhotoList"></div>
+      <p class="upload-msg" id="wcPhotoMsg" role="status"></p>
+    </div>
+    <label class="wc-check full">
+      <input type="checkbox" name="declaration" id="wcDecl" required>
+      <span>I confirm this defect is on the part repaired by KASTHIVO and is <strong>not</strong> caused by cuts, burns, stains, water, termites, pets, accidents, or third-party modifications.</span>
+    </label>
+    <button type="submit" class="btn wa full" id="wcSubmitBtn">Submit Verified Warranty Claim</button>
+    <div id="wcSubmitResult" class="full" role="status"></div>
+  </form>
+</div>
+
+<!-- TAB 2: TRACK CLAIM -->
+<div id="wc-panel-track" hidden>
+  <form id="wcTrackForm" class="wc-form">
+    <h2 class="full" style="margin:0 0 2px;font-size:1.18rem">Track an existing claim</h2>
+    <label>Claim ID<input name="claim_id" required placeholder="e.g. WC-261227-ABCD" autocomplete="off"></label>
+    <label>Last 4 digits of mobile<input name="last4" type="tel" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required placeholder="e.g. 5975" autocomplete="off"></label>
+    <button type="submit" class="btn full" id="wcTrackBtn">Check Claim Status</button>
+  </form>
+  <div id="wcTrackResult" role="status"></div>
+</div>
+
+<div class="callout">
+  <h2 style="margin-top:0">Before filing a claim</h2>
+  <p>Please review what is covered and excluded under our workmanship &amp; material warranty.</p>
+  <div class="row">
+    <a class="btn alt sm" href="warranty.html">Read Warranty Policy →</a>
+    <a class="btn wa sm" data-wa href="https://wa.me/917031245975">Help on WhatsApp</a>
+  </div>
+</div>
+</div></section>
+</main>
+<footer><div class="wrap">
+<div class="fgrid">
+<div>
+<p class="brand"><img src="images/logo-mark.svg" alt="" width="44" height="33" loading="lazy"><span>KASTHIVO<small>Furniture Care &amp; Restoration</small></span></p>
+<p>Restore. Renew. Reimagine.<br>Giving Your Furniture a New Life.</p>
+<p><strong>Call / WhatsApp:</strong> <a data-call data-call-src="footer" href="tel:+917031245975" data-phone-text>+91 70312 45975</a></p>
+<p data-email-wrap><strong>Email:</strong> <a href="mailto:info@kasthivo.com">info@kasthivo.com</a></p>
+<p>Serving Delhi NCR · Daily visits 10 AM – 7 PM</p>
+<div class="social">
+<a data-social="instagram" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg></a>
+<a data-social="facebook" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg></a>
+<a data-social="youtube" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
+<a data-social="whatsapp" aria-label="WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></a>
+</div>
+</div>
+<div>
+<h3>Services</h3>
+<ul>
+<li><a href="sofa-repair/">Sofa Repair</a></li>
+<li><a href="bed-repair/">Bed Repair</a></li>
+<li><a href="chair-repair/">Chair Repair</a></li>
+<li><a href="wardrobe-repair/">Wardrobe Repair</a></li>
+<li><a href="furniture-polishing/">Furniture Polishing</a></li>
+<li><a href="recliner-repair/">Recliner Repair</a></li>
+<li><a href="foam-replacement/">Foam Replacement</a></li>
+<li><a href="corporate.html">Corporate, GST &amp; AMC</a></li>
+<li><a href="services.html">View all 11 services →</a></li>
+</ul>
+</div>
+<div>
+<h3>Company</h3>
+<ul>
+<li><a href="about.html">About Us</a></li>
+<li><a href="work.html">Our Work</a></li>
+<li><a href="pricing.html">Price List &amp; Estimator</a></li>
+<li><a href="track.html">Track / Reschedule Booking</a></li>
+<li><a href="service-areas.html">Service Areas (Delhi NCR)</a></li>
+<li><a href="reviews.html">Customer Reviews</a></li>
+<li><a href="blog/">Care Guides &amp; Blog</a></li>
+<li><a href="faq.html">FAQ</a></li>
+<li><a href="contact.html">Contact Us</a></li>
+</ul>
+</div>
+</div>
+<div class="fbottom">
+<span>© 2026 KASTHIVO. All rights reserved.</span>
+<p class="flinks"><a href="privacy-policy.html">Privacy Policy</a><a href="terms.html">Terms &amp; Conditions</a><a href="warranty.html">Service Warranty</a><a href="warranty-claim.html">Warranty Claim</a></p>
+</div>
+</div></footer>
+<script src="config.js?v=7"></script>
+<script src="warranty.js?v=1"></script>
+<script src="lang.js?v=5"></script>
+<script src="mobile.js"></script>
+</body>
+</html>

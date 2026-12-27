@@ -15,12 +15,18 @@
     "Completed": "#15803d", "Cancelled": "#64748b", "Slot clash - call": "#b91c1c", "Archived": "#57534e"
   };
 
+  const WARRANTY_STATUSES = ["Submitted", "Under Review", "Inspection Scheduled", "Approved", "Resolved", "Rejected", "Closed"];
+  const WC_COLORS = {
+    "Submitted": "#b45309", "Under Review": "#6d28d9", "Inspection Scheduled": "#1d4ed8",
+    "Approved": "#0f766e", "Resolved": "#15803d", "Rejected": "#b91c1c", "Closed": "#57534e"
+  };
+
   const AUTO_INTERVAL_MS = 5 * 60 * 1000;
   let token = "", role = "admin", techName = "", demo = false, loginRole = "admin";
-  let view = "home", statusFilter = "", dashPeriod = "all", staffPeriod = "all", staffDayOffset = 0, exactDate = "";
+  let view = "home", statusFilter = "", wcFilter = "", dashPeriod = "all", staffPeriod = "all", staffDayOffset = 0, exactDate = "";
   let bulkMode = false;
   const selectedIds = new Set();
-  let data = { bookings: [], inquiries: [], staff: [], settings: { slotCapacity: 1, blockedDates: cfg.blockedDates || [], closedWeekdays: cfg.closedWeekdays || [] } };
+  let data = { bookings: [], inquiries: [], warrantyClaims: [], staff: [], settings: { slotCapacity: 1, blockedDates: cfg.blockedDates || [], closedWeekdays: cfg.closedWeekdays || [] } };
   let lastFingerprint = "", lastSyncAt = 0, knownIds = new Set();
   let autoSync = false, soundOn = true, darkTheme = false;
   let syncTimer = null, clockTimer = null, toastTimer = null, undoFn = null, loading = false;
@@ -278,6 +284,20 @@
       };
       return Promise.resolve({ ok: true, settings: data.settings });
     }
+    if (p.action === "warranty_update") {
+      const c = (data.warrantyClaims || []).find(x => x.claim_id === p.claim_id);
+      if (c) {
+        const old = c.status;
+        if (p.status) c.status = p.status;
+        if (p.inspection_slot !== undefined) c.inspection_slot = p.inspection_slot;
+        if (p.technician !== undefined) c.technician = p.technician;
+        if (p.resolution_notes !== undefined) c.resolution_notes = p.resolution_notes;
+        if (p.status && p.status !== old) {
+          c.history = (c.history ? c.history + "\n" : "") + `${shortDate(day(0))} · ${old} → ${p.status}`;
+        }
+      }
+      return Promise.resolve({ ok: true });
+    }
     return Promise.resolve({ ok: true });
   }
 
@@ -288,6 +308,7 @@
       notes: "", technician: "", amount: "", payment: "Unpaid",
       advance: "", pay_mode: "", followup: "", history: `${shortDate(date || day(0))} · Created`,
       location_url: "", photos: "", after_photos: "", gst_pct: "", line_items: "",
+      warranty_days: "", completed_date: "",
       received: new Date().toISOString(), ...extra
     });
     const lastM = new Date(Date.now() - 35 * 864e5).toISOString();
@@ -297,13 +318,37 @@
         mk("KV-DEMO-01", "New", "Aarav Sharma", "9000000011", "Sofa Repair", day(0), SLOTS[0], "Dwarka", "3-seater sofa seat sagging, needs foam check.", { amount: "2800", followup: day(0) }),
         mk("KV-DEMO-02", "Confirmed", "Meera Verma", "9000000012", "Fabric Change", day(0), SLOTS[1], "Noida Sec 62", "New textured fabric for L-shape sofa.", { amount: "5500", advance: "2000", payment: "Advance Paid", pay_mode: "UPI", technician: "Rajesh Kumar", line_items: "L-Shape Fabric Change = 4500\nHigh-density Foam = 1000" }),
         mk("KV-DEMO-03", "In Progress", "Rohan Gupta", "9000000013", "Bed Repair", day(0), SLOTS[2], "Saket", "Hydraulic storage bed lid heavy.", { amount: "1800", technician: "Amit Verma" }),
-        mk("KV-DEMO-04", "Completed", "Neha Kapoor", "9000000014", "Chair Repair", day(-2), SLOTS[1], "Rohini", "Loose dining chair joints (4 chairs).", { amount: "1600", advance: "1600", payment: "Paid", pay_mode: "Cash", technician: "Rajesh Kumar", received: lastM }),
-        mk("KV-DEMO-05", "Completed", "Karan Malhotra", "9000000015", "Furniture Polishing", day(-12), SLOTS[0], "Gurugram", "Melamine polish for 6-seater dining table.", { amount: "7200", payment: "Paid", pay_mode: "UPI", technician: "Amit Verma", received: twoM }),
+        mk("KV-DEMO-04", "Completed", "Neha Kapoor", "9000000014", "Chair Repair", day(-2), SLOTS[1], "Rohini", "Loose dining chair joints (4 chairs).", { amount: "1600", advance: "1600", payment: "Paid", pay_mode: "Cash", technician: "Rajesh Kumar", warranty_days: "90", completed_date: day(-2), received: lastM }),
+        mk("KV-DEMO-05", "Completed", "Karan Malhotra", "9000000015", "Furniture Polishing", day(-12), SLOTS[0], "Gurugram", "Melamine polish for 6-seater dining table.", { amount: "7200", payment: "Paid", pay_mode: "UPI", technician: "Amit Verma", warranty_days: "180", completed_date: day(-12), received: twoM }),
         mk("KV-DEMO-06", "New", "Vikram Singh", "9000000018", "Recliner Repair", day(1), SLOTS[0], "Gurugram", "Recliner lever cable snapped.")
       ],
       inquiries: [
         mk("KQ-DEMO-01", "New", "Priya Nair", "9000000016", "Furniture Polishing", "", "", "Indirapuram", "Need estimate for 6-seater dining table polish.", { followup: day(0) }),
         mk("KB-DEMO-02", "Confirmed", "Vertex Offices", "9000000017", "Corporate / B2B: AMC", "", "", "Cyber Hub", "20 office chairs gas lift & wheel check.", { gst_pct: "18" })
+      ],
+      warrantyClaims: [
+        {
+          received: new Date().toISOString(), status: "Submitted", claim_id: "WC-DEMO-01", booking_id: "KV-DEMO-04",
+          name: "Neha Kapoor", phone: "9000000014", service: "Chair Repair",
+          completed_date: day(-2), expiry_date: day(88),
+          issue_type: "Repair came loose / failed",
+          description: "One front dining chair joint started wobbling again within 2 days of repair.",
+          photos: "https://drive.google.com/file/d/demo-wc-1/view\nhttps://drive.google.com/file/d/demo-wc-2/view",
+          risk_level: "LOW", risk_flags: "", inspection_slot: "", technician: "Rajesh Kumar",
+          resolution_notes: "", history: `${shortDate(day(0))} · Claim submitted online · Risk: LOW`
+        },
+        {
+          received: new Date(Date.now() - 864e5).toISOString(), status: "Under Review", claim_id: "WC-DEMO-02", booking_id: "KV-DEMO-05",
+          name: "Karan Malhotra", phone: "9000000015", service: "Furniture Polishing",
+          completed_date: day(-12), expiry_date: day(168),
+          issue_type: "Polish peeling / finish issue",
+          description: "Small edge patch looks dull near corner leg.",
+          photos: "https://drive.google.com/file/d/demo-wc-3/view",
+          risk_level: "HIGH", risk_flags: "Duplicate photo hash (matches WC-OLD-09) | Only 1 evidence photo",
+          inspection_slot: "", technician: "Amit Verma",
+          resolution_notes: "Verify original before/after photos before approving.",
+          history: `${shortDate(day(-1))} · Claim submitted online · Risk: HIGH\n${shortDate(day(0))} · Submitted → Under Review`
+        }
       ],
       staff: [
         { service: "Sofa & Recliner", name: "Rajesh Kumar", phone: "9000000001", commission: 20, hasPin: true },
@@ -343,6 +388,7 @@
       const next = {
         bookings: res.bookings || [],
         inquiries: res.inquiries || [],
+        warrantyClaims: res.warrantyClaims || [],
         staff: res.staff || [],
         settings: res.settings || data.settings
       };
@@ -356,7 +402,7 @@
       }
 
       // Detect genuinely NEW bookings/enquiries on silent background check
-      const currentIds = new Set([...next.bookings.map(r => r.id), ...next.inquiries.map(r => r.id)]);
+      const currentIds = new Set([...next.bookings.map(r => r.id), ...next.inquiries.map(r => r.id), ...next.warrantyClaims.map(c => c.claim_id)]);
       if (diffOnly && knownIds.size > 0) {
         let newCount = 0;
         currentIds.forEach(id => { if (!knownIds.has(id)) newCount++; });
@@ -364,7 +410,7 @@
           playChime();
           toast(`🔔 ${newCount} new request${newCount > 1 ? "s" : ""} arrived!`, "ok");
           if (typeof Notification === "function" && Notification.permission === "granted") {
-            try { new Notification("KASTHIVO Admin", { body: `${newCount} new booking/enquiry received.` }); } catch {}
+            try { new Notification("KASTHIVO Admin", { body: `${newCount} new booking/enquiry/claim received.` }); } catch {}
           }
         }
       }
@@ -387,10 +433,10 @@
     $("techNote").hidden = !isTech;
     if (isTech) $("techNote").textContent = `Technician Mode — showing only jobs assigned to ${techName || "you"}.`;
     $("sideAddBtn").hidden = isTech;
-    $("addBtn").hidden = isTech || view === "staff" || view === "more";
+    $("addBtn").hidden = isTech || view === "staff" || view === "more" || view === "warranty";
     $("bulkToggleBtn").hidden = isTech;
-    document.querySelectorAll('[data-view="inquiries"], [data-view="staff"]').forEach(b => { b.hidden = isTech; });
-    if (isTech && (view === "inquiries" || view === "staff")) switchView("bookings");
+    document.querySelectorAll('[data-view="inquiries"], [data-view="staff"], [data-view="warranty"]').forEach(b => { b.hidden = isTech; });
+    if (isTech && ["inquiries", "staff", "warranty"].includes(view)) switchView("bookings");
   }
 
   function show(inside, errMsg = "") {
@@ -402,9 +448,9 @@
     if (!inside) {
       remember("", "admin", "");
       demo = false; knownIds = new Set(); selectedIds.clear(); bulkMode = false;
-      data = { bookings: [], inquiries: [], staff: [], settings: { slotCapacity: 1, blockedDates: [], closedWeekdays: [] } };
+      data = { bookings: [], inquiries: [], warrantyClaims: [], staff: [], settings: { slotCapacity: 1, blockedDates: [], closedWeekdays: [] } };
       lastFingerprint = ""; lastSyncAt = 0;
-      ["jobDlg", "dlg", "invDlg", "custDlg", "staffDlg"].forEach(id => { const d = $(id); if (d && d.open) d.close(); });
+      ["jobDlg", "dlg", "invDlg", "custDlg", "staffDlg", "wcDlg"].forEach(id => { const d = $(id); if (d && d.open) d.close(); });
       return;
     }
     $("demoNote").hidden = !demo;
@@ -416,7 +462,7 @@
 
   // Navigation & Badges
   function switchView(v, opts = {}) {
-    if (role === "tech" && (v === "inquiries" || v === "staff")) v = "bookings";
+    if (role === "tech" && ["inquiries", "staff", "warranty"].includes(v)) v = "bookings";
     view = v;
     if (opts.status !== undefined) statusFilter = opts.status;
     if (opts.range && $("range")) $("range").value = opts.range;
@@ -428,14 +474,15 @@
     $("bulkToggleBtn").textContent = "Select";
     updateBulkBar();
 
-    const titles = { home: "Dashboard", bookings: role === "tech" ? "My Assigned Jobs" : "Bookings", inquiries: "Enquiries", staff: "Staff & Dispatch", more: "Settings & Tools" };
+    const titles = { home: "Dashboard", bookings: role === "tech" ? "My Assigned Jobs" : "Bookings", inquiries: "Enquiries", warranty: "Warranty Claims", staff: "Staff & Dispatch", more: "Settings & Tools" };
     $("viewTitle").textContent = titles[v] || "Dashboard";
     $("view-home").hidden = v !== "home";
     $("view-list").hidden = !(v === "bookings" || v === "inquiries");
+    $("view-warranty").hidden = v !== "warranty";
     $("view-staff").hidden = v !== "staff";
     $("view-more").hidden = v !== "more";
     $("range").hidden = v !== "bookings";
-    $("addBtn").hidden = role === "tech" || v === "staff" || v === "more";
+    $("addBtn").hidden = role === "tech" || v === "staff" || v === "more" || v === "warranty";
 
     document.querySelectorAll("[data-view]").forEach(btn => btn.classList.toggle("active", btn.dataset.view === v));
     renderAll();
@@ -445,9 +492,11 @@
   function updateBadges() {
     const newBk = data.bookings.filter(r => r.status === "New").length;
     const newInq = data.inquiries.filter(r => r.status === "New").length;
+    const openWc = (data.warrantyClaims || []).filter(c => ["Submitted", "Under Review", "Inspection Scheduled", "Approved"].includes(c.status)).length;
     const setB = (id, n) => { const e = $(id); if (e) { e.textContent = String(n); e.hidden = !n; } };
     setB("sideBkBadge", newBk); setB("mobBkBadge", newBk);
     setB("sideInqBadge", newInq); setB("mobInqBadge", newInq);
+    setB("sideWcBadge", openWc);
   }
 
   function inPeriod(rec, period) {
@@ -547,6 +596,18 @@
         );
         fuStrip.onclick = () => switchView("bookings", { status: "", range: "followup", exactDate: "", clearSearch: true });
         kids.push(fuStrip);
+      }
+
+      const openClaims = (data.warrantyClaims || []).filter(c => ["Submitted", "Under Review", "Inspection Scheduled", "Approved"].includes(c.status));
+      if (openClaims.length > 0) {
+        const highCnt = openClaims.filter(c => c.risk_level === "HIGH").length;
+        const wcStrip = el("button", { type: "button", className: "alert-strip wc" },
+          icon("M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"),
+          el("span", { textContent: `${openClaims.length} open warranty claim${openClaims.length > 1 ? "s" : ""}${highCnt ? ` (${highCnt} HIGH risk)` : ""}` }),
+          el("span", { className: "go", textContent: "Verify →" })
+        );
+        wcStrip.onclick = () => switchView("warranty");
+        kids.push(wcStrip);
       }
     }
 
@@ -1049,6 +1110,16 @@
     );
 
     const rows = [autoRow, soundRow, themeRow];
+    if (!isTech) {
+      const openWc = (data.warrantyClaims || []).filter(c => ["Submitted", "Under Review", "Inspection Scheduled", "Approved"].includes(c.status)).length;
+      const wcRow = el("button", { type: "button", className: "menu-row" },
+        icon("M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"),
+        el("div", {}, el("div", { textContent: "Warranty Claims" }), el("small", { textContent: "Verify claims, risk flags & private photo evidence." })),
+        openWc ? el("div", { className: "menu-right" }, el("span", { className: "menu-badge", textContent: String(openWc) })) : null
+      );
+      wcRow.onclick = () => switchView("warranty");
+      rows.unshift(wcRow);
+    }
 
     if (typeof Notification === "function" && Notification.permission !== "granted") {
       const notifRow = el("button", { type: "button", className: "menu-row" },
@@ -1183,6 +1254,8 @@
       address: r.address || "",
       gst_pct: r.gst_pct || "",
       line_items: r.line_items || "",
+      warranty_days: r.warranty_days || "",
+      completed_date: r.completed_date || "",
       notes: r.notes || ""
     };
     const origSnap = JSON.stringify(draft);
@@ -1392,6 +1465,28 @@
       );
     }
 
+    if (isBooking && !isTech) {
+      const wdIn = el("input", { type: "number", min: 0, max: 1825, inputMode: "numeric", value: draft.warranty_days, placeholder: "Days (0 = none)" });
+      const cdIn = el("input", { type: "date", value: draft.completed_date });
+      const wdChips = el("div", { className: "chip-pick" }, ...[0, 30, 90, 180, 365].map(d => {
+        const b = el("button", { type: "button", className: "cp-btn", textContent: d === 0 ? "No Warranty" : `${d}d` });
+        b.onclick = () => { draft.warranty_days = d ? String(d) : ""; wdIn.value = draft.warranty_days; markDirty(); };
+        return b;
+      }));
+      wdIn.oninput = () => { draft.warranty_days = wdIn.value; markDirty(); };
+      cdIn.onchange = () => { draft.completed_date = cdIn.value; markDirty(); };
+      parts.push(el("details", { className: "details-box" },
+        el("summary", { textContent: `Warranty Coverage${draft.warranty_days ? ` (${draft.warranty_days} days)` : " (not set)"}` }),
+        el("div", { style: "display:grid;gap:8px" },
+          wdChips,
+          el("div", { className: "field-2" },
+            el("label", { className: "field" }, el("span", { textContent: "Warranty Days" }), wdIn),
+            el("label", { className: "field" }, el("span", { textContent: "Completed Date" }), cdIn)
+          )
+        )
+      ));
+    }
+
     if (!isTech) {
       const fuIn = el("input", { type: "date", value: draft.followup });
       fuIn.onchange = () => { draft.followup = fuIn.value; markDirty(); };
@@ -1596,10 +1691,186 @@
     toast("Logged out");
   }
 
+  // ====== WARRANTY CLAIMS & ANTI-FRAUD VIEW ======
+  function renderWarranty() {
+    const src = data.warrantyClaims || [];
+    const chips = [
+      { val: "", label: "All", count: src.length },
+      ...WARRANTY_STATUSES.map(s => ({ val: s, label: s, count: src.filter(c => c.status === s).length }))
+        .filter(c => c.count > 0 || ["Submitted", "Under Review", "Inspection Scheduled", "Approved", "Resolved"].includes(c.val))
+    ];
+    const chipRow = el("div", { className: "chip-scroll" }, ...chips.map(c => {
+      const b = el("button", { type: "button", className: "fchip" + (wcFilter === c.val ? " active" : "") },
+        el("span", { textContent: c.label }), el("span", { className: "cnt", textContent: String(c.count) })
+      );
+      b.onclick = () => { wcFilter = c.val; renderWarranty(); };
+      return b;
+    }));
+
+    const rows = src.filter(c => !wcFilter || c.status === wcFilter)
+      .sort((a, b) => {
+        const rank = { HIGH: 0, MEDIUM: 1, LOW: 2 };
+        const rd = (rank[a.risk_level] ?? 3) - (rank[b.risk_level] ?? 3);
+        return rd !== 0 ? rd : (b.received || "").localeCompare(a.received || "");
+      });
+
+    const cards = rows.length ? rows.map(c => {
+      const ph = cleanPhone(c.phone);
+      const rk = String(c.risk_level || "LOW").toLowerCase();
+      const photoCnt = (c.photos || "").split("\n").filter(u => u.startsWith("https://drive.google.com/")).length;
+      const flags = String(c.risk_flags || "").split("|").map(s => s.trim()).filter(Boolean);
+      const mBtn = el("button", { type: "button", className: "qa manage", textContent: "Review →" });
+      mBtn.onclick = () => openWarrantySheet(c);
+
+      const card = el("article", { className: "jcard" },
+        el("div", { className: "jc-top" },
+          el("div", { className: "jc-when" },
+            el("span", { textContent: c.claim_id }),
+            el("span", { className: `risk-pill risk-${rk}`, textContent: `${c.risk_level || "LOW"} RISK` })
+          ),
+          el("span", { className: "pill", textContent: c.status })
+        ),
+        el("div", {},
+          el("div", { className: "jc-title", textContent: c.name }),
+          el("div", { className: "jc-sub", textContent: `${c.service} · Booking ${c.booking_id} · Exp ${c.expiry_date || "—"}` })
+        ),
+        el("p", { className: "jc-prob", textContent: `${c.issue_type}: ${c.description}` }),
+        flags.length > 0 && el("div", { className: "flag-box" }, ...flags.map(fl => el("span", { textContent: "⚠ " + fl }))),
+        el("div", { className: "jc-meta" },
+          c.technician && el("span", { className: "meta-pill tech", textContent: "Tech: " + c.technician }),
+          photoCnt > 0 && el("span", { className: "meta-pill", textContent: `📷 ${photoCnt} evidence` }),
+          c.inspection_slot && el("span", { className: "meta-pill fu", textContent: c.inspection_slot })
+        ),
+        el("div", { className: "jc-acts no-map" },
+          el("a", { className: "qa", href: "tel:+91" + ph, textContent: "Call" }),
+          el("a", { className: "qa wa", href: `https://wa.me/91${ph}?text=${encodeURIComponent(`Hello ${c.name}, regarding your KASTHIVO warranty claim ${c.claim_id} (${c.status}).`)}`, target: "_blank", rel: "noopener noreferrer", textContent: "WhatsApp" }),
+          mBtn
+        )
+      );
+      card.style.setProperty("--c", WC_COLORS[c.status] || "#64748b");
+      return card;
+    }) : [el("div", { className: "empty-state", style: "grid-column:1/-1" },
+      el("b", { textContent: "No warranty claims found" }),
+      el("span", { textContent: "Verified customer claims from warranty-claim.html will appear here automatically." })
+    )];
+
+    $("view-warranty").replaceChildren(
+      el("div", { className: "toolbar" }, chipRow),
+      el("div", { className: "cards-grid" }, ...cards)
+    );
+  }
+
+  function openWarrantySheet(c) {
+    const ph = cleanPhone(c.phone);
+    const rk = String(c.risk_level || "LOW").toLowerCase();
+    const photos = (c.photos || "").split("\n").filter(u => u.startsWith("https://drive.google.com/"));
+    const flags = String(c.risk_flags || "").split("|").map(s => s.trim()).filter(Boolean);
+    const draft = {
+      status: c.status,
+      technician: c.technician || "",
+      inspection_slot: c.inspection_slot || "",
+      resolution_notes: c.resolution_notes || ""
+    };
+
+    $("wcDlgTitle").textContent = `${c.claim_id} — ${c.name}`;
+    $("wcDlgSub").textContent = `Booking ${c.booking_id} · ${c.service} · Expiry: ${c.expiry_date || "—"}`;
+
+    const parts = [
+      el("div", { className: "detail-box" },
+        el("div", {}, el("strong", { textContent: "Risk Score: " }), el("span", { className: `risk-pill risk-${rk}`, textContent: `${c.risk_level || "LOW"} RISK` })),
+        el("div", {}, el("strong", { textContent: "Mobile: " }), "+91 " + ph),
+        el("div", {}, el("strong", { textContent: "Completed: " }), c.completed_date || "—"),
+        el("div", {}, el("strong", { textContent: "Issue: " }), c.issue_type),
+        el("div", {}, el("strong", { textContent: "Description: " }), c.description)
+      )
+    ];
+
+    if (flags.length) {
+      parts.push(el("div", { className: "flag-box" },
+        el("span", { textContent: "Anti-Fraud Risk Flags:" }),
+        ...flags.map(fl => el("span", { textContent: "• " + fl }))
+      ));
+    }
+
+    if (photos.length) {
+      parts.push(el("div", { className: "field" },
+        el("span", { textContent: "Evidence Photos (Private Google Drive)" }),
+        el("div", { className: "chip-pick" }, ...photos.map((u, i) =>
+          el("a", { className: "btn-ghost", href: u, target: "_blank", rel: "noopener noreferrer", textContent: `Open Photo ${i + 1}` })
+        ))
+      ));
+    }
+
+    const stWrap = el("div", { className: "chip-pick" });
+    const renderSt = () => stWrap.replaceChildren(...WARRANTY_STATUSES.map(s => {
+      const b = el("button", { type: "button", className: "cp-btn" + (draft.status === s ? " active" : ""), textContent: s });
+      b.style.setProperty("--c", WC_COLORS[s]);
+      b.onclick = () => { draft.status = s; renderSt(); };
+      return b;
+    }));
+    renderSt();
+    parts.push(el("div", { className: "field" }, el("span", { textContent: "Claim Status" }), stWrap));
+
+    const islIn = el("input", { type: "text", value: draft.inspection_slot, placeholder: "e.g. 28 Dec, 1 PM - 4 PM", maxLength: 60 });
+    islIn.oninput = () => { draft.inspection_slot = islIn.value; };
+    parts.push(el("label", { className: "field" }, el("span", { textContent: "Inspection Slot / Date (optional)" }), islIn));
+
+    const techIn = el("input", { type: "text", value: draft.technician, placeholder: "Assign technician", maxLength: 60 });
+    techIn.oninput = () => { draft.technician = techIn.value; };
+    const techChips = (data.staff || []).length ? el("div", { className: "chip-pick" }, ...(data.staff || []).map(s => {
+      const b = el("button", { type: "button", className: "cp-btn", textContent: s.name });
+      b.onclick = () => { techIn.value = s.name; draft.technician = s.name; };
+      return b;
+    })) : null;
+    parts.push(el("div", { className: "field" }, el("span", { textContent: "Assigned Technician" }), techIn, techChips));
+
+    const resIn = el("textarea", { value: draft.resolution_notes, placeholder: "Customer-visible decision / inspection update / reason if rejected...", maxLength: 600 });
+    resIn.oninput = () => { draft.resolution_notes = resIn.value; };
+    parts.push(el("label", { className: "field" }, el("span", { textContent: "Resolution Notes (visible on Track Claim)" }), resIn));
+
+    const hist = (c.history || "").split("\n").filter(Boolean).reverse();
+    if (hist.length) {
+      parts.push(el("details", { className: "details-box" },
+        el("summary", { textContent: `Audit History (${hist.length})` }),
+        el("div", { className: "hist-list" }, ...hist.map(ln => el("div", { className: "hist-item", textContent: ln })))
+      ));
+    }
+
+    $("wcDlgBody").replaceChildren(...parts);
+
+    const saveBtn = el("button", { type: "button", className: "btn-primary", textContent: "Save Claim Decision" });
+    saveBtn.onclick = async () => {
+      saveBtn.disabled = true; saveBtn.textContent = "Saving...";
+      try {
+        await api({ action: "warranty_update", claim_id: c.claim_id, ...draft });
+        const old = c.status;
+        Object.assign(c, draft);
+        if (draft.status !== old) c.history = (c.history ? c.history + "\n" : "") + `${shortDate(day(0))} · ${old} → ${draft.status}`;
+        lastFingerprint = JSON.stringify(data);
+        $("wcDlg").close();
+        renderAll();
+        toast(`${c.claim_id} updated ✓`, "ok");
+      } catch (e) {
+        saveBtn.disabled = false; saveBtn.textContent = "Save Claim Decision";
+        toast("Not saved: " + e.message, "err");
+      }
+    };
+
+    const waUpdate = el("a", {
+      className: "btn-wa",
+      href: `https://wa.me/91${ph}?text=${encodeURIComponent(`Hello ${c.name}, update on your KASTHIVO warranty claim ${c.claim_id}:\nStatus: ${draft.status}${draft.inspection_slot ? "\nInspection: " + draft.inspection_slot : ""}${draft.resolution_notes ? "\nNote: " + draft.resolution_notes : ""}`)}`,
+      target: "_blank", rel: "noopener noreferrer",
+      textContent: "Send Status on WhatsApp"
+    });
+    $("wcDlgFoot").replaceChildren(saveBtn, waUpdate);
+    $("wcDlg").showModal();
+  }
+
   function renderAll() {
     updateBadges();
     if (view === "home") renderHome();
     else if (view === "bookings" || view === "inquiries") renderList();
+    else if (view === "warranty") renderWarranty();
     else if (view === "staff") renderStaff();
     else if (view === "more") renderMore();
   }
@@ -1643,9 +1914,10 @@
   $("invClose").onclick = () => $("invDlg").close();
   $("custClose").onclick = () => $("custDlg").close();
   $("staffClose").onclick = () => $("staffDlg").close();
+  $("wcClose").onclick = () => $("wcDlg").close();
   $("invPrint").onclick = () => window.print();
 
-  ["jobDlg", "dlg", "invDlg", "custDlg", "staffDlg"].forEach(id => {
+  ["jobDlg", "dlg", "invDlg", "custDlg", "staffDlg", "wcDlg"].forEach(id => {
     $(id).addEventListener("click", e => { if (e.target === $(id)) $(id).close(); });
   });
 
