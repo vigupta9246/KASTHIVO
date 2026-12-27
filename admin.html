@@ -5,13 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; font-src data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; font-src data:; manifest-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#160f0b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="KV Admin">
+<link rel="manifest" href="admin-manifest.webmanifest">
 <title>KASTHIVO Admin</title>
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjI2MCAtNDAgNzAwIDcwMCIgd2lkdGg9IjcwMCIgaGVpZ2h0PSI3MDAiPgo8ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9InciIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4MT0iMjAwIiB5MT0iODAiIHgyPSI5MDAiIHkyPSI3ODAiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2U1OWE0NSIvPjxzdG9wIG9mZnNldD0iLjUiIHN0b3AtY29sb3I9IiNjODc0MmEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlNTlhNDUiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz4KPHJlY3QgeD0iMjYwIiB5PSItNDAiIHdpZHRoPSI3MDAiIGhlaWdodD0iNzAwIiBmaWxsPSIjMTQxMDBlIi8+CjxnIGZpbGw9InVybCgjdykiPgo8cGF0aCBkPSJNMjcwIDI2Mkw2MDAgNjBMOTUwIDI5MEw5MjUgMzI4TDYwMCAxMTVMMzQ0IDI3MkwyNzAgMzE3WiIvPgo8cGF0aCBkPSJNNzkwIDEyNUg4NTBWMjI1TDc5MCAxODZaIi8+CjxyZWN0IHg9IjI3MCIgeT0iMjYyIiB3aWR0aD0iNzQiIGhlaWdodD0iMzAwIiByeD0iNCIvPgo8cGF0aCBkPSJNMzQ0IDQzMEw1MjAgMjk4TDU2MCAzNDZMMzQ0IDUwOFoiLz4KPHBhdGggZD0iTTM0NCA1MDBDNDIwIDQxMCA0OTAgNDEwIDU0NSA0NjVMNjAwIDU2Mkg1NDVMNTEwIDUxNUM0NjUgNDcwIDQxNSA0ODAgMzQ0IDU0NVoiLz4KPC9nPgo8ZyBmaWxsPSIjZjZlZmU0Ij4KPHBhdGggZD0iTTQ2MiAyNjJDNTAwIDIyNCA1NTYgMjIwIDU5OCAyNTJMNjQyIDI4Nkw2MDQgMzM2TDU2MCAzMDJMNTIwIDM0NEw0ODIgMzEyTDUyNCAyNzBDNTA2IDI1OCA0ODQgMjU0IDQ2MiAyNjJaIi8+CjxyZWN0IHg9IjcxNiIgeT0iMjc2IiB3aWR0aD0iMzgiIGhlaWdodD0iMzgiIHJ4PSI1Ii8+PHJlY3QgeD0iNzYyIiB5PSIyNzYiIHdpZHRoPSIzOCIgaGVpZ2h0PSIzOCIgcng9IjUiLz48cmVjdCB4PSI3MTYiIHk9IjMyMiIgd2lkdGg9IjM4IiBoZWlnaHQ9IjM4IiByeD0iNSIvPjxyZWN0IHg9Ijc2MiIgeT0iMzIyIiB3aWR0aD0iMzgiIGhlaWdodD0iMzgiIHJ4PSI1Ii8+CjxyZWN0IHg9IjY1NiIgeT0iMzkwIiB3aWR0aD0iMTI4IiBoZWlnaHQ9Ijk0IiByeD0iMjAiLz48cmVjdCB4PSI3OTIiIHk9IjM5MCIgd2lkdGg9IjEyOCIgaGVpZ2h0PSI5NCIgcng9IjIwIi8+CjxwYXRoIGQ9Ik02MjAgNDYyUTYyMCA0MzggNjQ0IDQzOFE2NjggNDM4IDY2OCA0NjJWNDkySDkwOFY0NjJROTA4IDQzOCA5MzIgNDM4UTk1NiA0MzggOTU2IDQ2MlY1MjBROTU2IDUzOCA5MzggNTM4SDYzOFE2MjAgNTM4IDYyMCA1MjBaIi8+CjwvZz4KPHBhdGggZD0iTTY1MiA1MzhINjgyTDY2OCA1NjRINjUyWk04OTQgNTM4SDkyNFY1NjRIOTA4WiIgZmlsbD0idXJsKCN3KSIvPgo8ZyBkaXNwbGF5PSJub25lIiBzdHJva2UtbGluZWpvaW49Im1pdGVyIj48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMDQuMCA2NTApIiBzdHJva2U9IiNmNmVmZTQiPjxwYXRoIGQ9Ik0wIDBWMTIwIi8+PHBhdGggZD0iTTg0IDBMOCA2NiIvPjxwYXRoIGQ9Ik0zNCA0Nkw4NiAxMjAiLz48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjM4LjAgNjUwKSIgc3Ryb2tlPSJ1cmwoI3cpIj48cGF0aCBkPSJNMCAxMjBMNTQgMEwxMDggMTIwIi8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDM5MC4wIDY1MCkiIHN0cm9rZT0iI2Y2ZWZlNCI+PHBhdGggZD0iTTgwIDE4QzYyIC02IDYgLTYgNiAzMEM2IDY4IDgwIDUwIDgwIDkwQzgwIDEyOCAyMCAxMjggMiAxMDEiLz48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNTE4LjAgNjUwKSIgc3Ryb2tlPSIjZjZlZmU0Ij48cGF0aCBkPSJNMCAwSDk0Ii8+PHBhdGggZD0iTTQ3IDBWMTIwIi8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDY1Ni4wIDY1MCkiIHN0cm9rZT0iI2Y2ZWZlNCI+PHBhdGggZD0iTTAgMFYxMjAiLz48cGF0aCBkPSJNODggMFYxMjAiLz48cGF0aCBkPSJNMCA2MEg4OCIvPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg3ODguMCA2NTApIiBzdHJva2U9IiNmNmVmZTQiPjxwYXRoIGQ9Ik0yIDBWMTIwIi8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDgzNi4wIDY1MCkiIHN0cm9rZT0iI2Y2ZWZlNCI+PHBhdGggZD0iTTMgMEw1MiAxMTBMMTAxIDAiLz48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoOTg0LjAgNjUwKSIgc3Ryb2tlPSIjZjZlZmU0Ij48cGF0aCBkPSJNNTYgMEMtMTkgMCAtMTkgMTIwIDU2IDEyMEMxMzEgMTIwIDEzMSAwIDU2IDBaIi8+PC9nPjwvZz4KPHRleHQgeD0iNjAwIiB5PSI4NDIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJETSBTYW5zLEFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMzQiIGxldHRlci1zcGFjaW5nPSI3IiBmaWxsPSIjZTU5YTQ1Ij5GVVJOSVRVUkUgQ0FSRSAmYW1wOyBSRVNUT1JBVElPTjwvdGV4dD4KPC9zdmc+">
-<link rel="stylesheet" href="admin.css?v=6">
+<link rel="stylesheet" href="admin.css?v=7">
 </head>
 <body>
 
@@ -24,15 +26,28 @@
         <p>Operations &amp; Booking Studio</p>
       </div>
     </div>
-    <div class="pw-wrap">
-      <input id="pwInput" type="password" name="password" placeholder="Enter admin password" autocomplete="current-password" aria-label="Admin password" required>
-      <button type="button" class="pw-eye" id="pwEye" aria-label="Show password">
-        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-      </button>
+    <div class="login-tabs" role="tablist" aria-label="Sign in role">
+      <button type="button" class="ltab active" data-role="admin" role="tab" aria-selected="true">Admin</button>
+      <button type="button" class="ltab" data-role="tech" role="tab" aria-selected="false">Technician</button>
     </div>
-    <button class="btn-primary" type="submit">Sign in to Dashboard</button>
+    <div id="adminLoginFields">
+      <div class="pw-wrap">
+        <input id="pwInput" type="password" name="password" placeholder="Enter admin password" autocomplete="current-password" aria-label="Admin password">
+        <button type="button" class="pw-eye" id="pwEye" aria-label="Show password">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="techLoginFields" hidden>
+      <input id="techPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="Technician 10-digit mobile" aria-label="Technician mobile">
+      <input id="techPin" type="password" inputmode="numeric" maxlength="12" placeholder="4+ digit Technician PIN" aria-label="Technician PIN">
+    </div>
+    <button class="btn-primary" type="submit" id="loginSubmitBtn">Sign in to Dashboard</button>
     <p class="err" id="lerr" role="alert"></p>
-    <button type="button" class="btn-ghost" id="demoBtn" hidden>Preview Demo Mode</button>
+    <div class="field-2" id="demoBtns" hidden>
+      <button type="button" class="btn-ghost" id="demoBtn">Demo Admin</button>
+      <button type="button" class="btn-ghost" id="demoTechBtn">Demo Tech</button>
+    </div>
     <p class="login-foot">Protected access · Delhi NCR Booking System</p>
   </form>
 </section>
@@ -86,6 +101,9 @@
         <p id="syncMeta">Ready</p>
       </div>
       <span class="tb-desktop-clock" id="deskClock"></span>
+      <button type="button" class="tb-icon" id="themeBtn" aria-label="Toggle dark mode" title="Toggle theme">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
       <button type="button" class="tb-icon" id="quickSearchBtn" aria-label="Search bookings">
         <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
       </button>
@@ -97,6 +115,7 @@
 
     <main class="content">
       <p class="demo-banner" id="demoNote" hidden>Demo mode — sample customers only. Nothing is saved to your live Sheet.</p>
+      <p class="tech-banner" id="techNote" hidden></p>
       <section id="view-home"></section>
       <section id="view-list" hidden>
         <div class="toolbar">
@@ -110,16 +129,33 @@
               <option value="today">Today</option>
               <option value="upcoming">Upcoming</option>
               <option value="overdue">Past due</option>
+              <option value="unpaid">Payment pending</option>
+              <option value="followup">Follow-up due</option>
             </select>
+            <button type="button" class="btn-mini" id="bulkToggleBtn">Select</button>
             <span class="res-count" id="resCount"></span>
           </div>
           <div class="chip-scroll" id="statusChips"></div>
+          <div class="date-filter-pill" id="exactDateBar" hidden>
+            <span id="exactDateTxt"></span>
+            <button type="button" id="exactDateClear" aria-label="Clear date filter">×</button>
+          </div>
         </div>
         <div class="cards-grid" id="list"></div>
       </section>
       <section id="view-staff" hidden></section>
       <section id="view-more" hidden></section>
     </main>
+  </div>
+
+  <div class="bulk-bar" id="bulkBar" hidden>
+    <strong id="bulkCount">0 selected</strong>
+    <div class="bulk-acts">
+      <button type="button" class="qa" id="bulkDoneBtn">Complete</button>
+      <button type="button" class="qa" id="bulkArchBtn">Archive</button>
+      <button type="button" class="qa" id="bulkCsvBtn">CSV</button>
+      <button type="button" class="qa" id="bulkCancelBtn">Cancel</button>
+    </div>
   </div>
 
   <button type="button" class="fab" id="addBtn" aria-label="Add booking">
@@ -171,13 +207,14 @@
   <form class="sheet-inner" id="aform">
     <div class="sheet-grab"></div>
     <div class="sheet-head">
-      <div><h2>Add Phone Booking</h2><p>Saved directly to your Bookings sheet</p></div>
+      <div><h2 id="addDlgTitle">Add Phone Booking</h2><p id="addDlgSub">Saved directly to your Bookings sheet</p></div>
       <button type="button" class="sheet-close" id="cancel" aria-label="Close">×</button>
     </div>
     <div class="sheet-body">
+      <input type="hidden" name="convert_from" id="convertFrom">
       <div class="field-2">
         <label class="field"><span>Customer name</span><input name="name" required placeholder="Full name"></label>
-        <label class="field"><span>Mobile (10 digit)</span><input name="phone" type="tel" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]9" placeholder="98XXXXXXXX" required></label>
+        <label class="field"><span>Mobile (10 digit)</span><input name="phone" type="tel" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" placeholder="98XXXXXXXX" required></label>
       </div>
       <label class="field"><span>Service</span><input name="service" list="services" placeholder="Select or type service" required></label>
       <datalist id="services">
@@ -201,6 +238,43 @@
   </form>
 </dialog>
 
+<!-- Customer History Sheet -->
+<dialog id="custDlg" class="sheet" aria-label="Customer history">
+  <div class="sheet-inner">
+    <div class="sheet-grab"></div>
+    <div class="sheet-head">
+      <div><h2 id="custTitle">Customer History</h2><p id="custSub"></p></div>
+      <button type="button" class="sheet-close" id="custClose" aria-label="Close">×</button>
+    </div>
+    <div class="sheet-body" id="custBody"></div>
+  </div>
+</dialog>
+
+<!-- Add / Edit Staff Sheet -->
+<dialog id="staffDlg" class="sheet" aria-label="Add or edit technician">
+  <form class="sheet-inner" id="sform">
+    <div class="sheet-grab"></div>
+    <div class="sheet-head">
+      <div><h2 id="staffDlgTitle">Add Technician</h2><p>Saved to 'Services &amp; Staff' tab</p></div>
+      <button type="button" class="sheet-close" id="staffClose" aria-label="Close">×</button>
+    </div>
+    <div class="sheet-body">
+      <input type="hidden" name="oldName" id="staffOldName">
+      <label class="field"><span>Technician Name</span><input name="name" required maxlength="60" placeholder="e.g. Rajesh Kumar"></label>
+      <label class="field"><span>Service Specialty</span><input name="service" maxlength="80" placeholder="e.g. Sofa & Recliner Repair"></label>
+      <div class="field-2">
+        <label class="field"><span>Mobile (10 digit)</span><input name="phone" type="tel" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" placeholder="98XXXXXXXX"></label>
+        <label class="field"><span>Commission % (optional)</span><input name="commission" type="number" min="0" max="100" step="0.5" placeholder="e.g. 20"></label>
+      </div>
+      <label class="field"><span>Technician Login PIN (optional, 4+ digits)</span><input name="pin" type="password" inputmode="numeric" maxlength="12" placeholder="Leave blank to keep existing PIN"></label>
+      <p class="err" id="serr" role="alert"></p>
+    </div>
+    <div class="sheet-foot">
+      <button class="btn-primary" type="submit">Save Technician</button>
+    </div>
+  </form>
+</dialog>
+
 <!-- Invoice / Receipt Sheet -->
 <dialog id="invDlg" class="sheet" aria-label="Invoice preview">
   <div class="sheet-inner">
@@ -220,9 +294,9 @@
   </div>
 </dialog>
 
-<div id="toast" class="toast" role="status" hidden></div>
+<div id="toast" class="toast" role="status" hidden><span id="toastMsg"></span><button type="button" id="toastUndo" class="toast-undo" hidden>Undo</button></div>
 
-<script src="config.js?v=6"></script>
-<script src="admin.js?v=6"></script>
+<script src="config.js?v=7"></script>
+<script src="admin.js?v=7"></script>
 </body>
 </html>
