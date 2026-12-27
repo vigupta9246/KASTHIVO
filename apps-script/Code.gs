@@ -230,7 +230,7 @@ function admin_(p) {
       if (row < 2) return { error: "Record not found. Refresh the page." };
       if (STATUSES.indexOf(p.status) >= 0) s.getRange(row, 2).setValue(p.status);
       if (p.notes !== undefined) s.getRange(row, 14).setValue("'" + String(p.notes).slice(0, 500));
-      cache.remove("slots_" + String(ids.length ? s.getRange(row, 7).getValue() : "").replace(/^'/, ""));
+      cache.remove("slots_" + String(s.getRange(row, 7).getValue()).replace(/^'/, ""));
       return { ok: true };
     }
     if (p.action === "add") { // phone par aayi booking
