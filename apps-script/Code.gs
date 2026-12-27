@@ -7,7 +7,8 @@
 const SLOT_CAPACITY = 1; // ek time slot mein kitni visit le sakte hain
 const SLOTS = ["10 AM - 1 PM", "1 PM - 4 PM", "4 PM - 7 PM"];
 const FIELDS = ["id", "name", "phone", "service", "date", "time", "area", "address", "problem", "location_url"];
-const HEAD = ["Received", "Status", "ID", "Name", "Phone", "Service", "Date", "Time", "Area", "Address", "Problem", "Map Pin", "Photos"];
+const HEAD = ["Received", "Status", "ID", "Name", "Phone", "Service", "Date", "Time", "Area", "Address", "Problem", "Map Pin", "Photos", "Notes"];
+const STATUSES = ["New", "Confirmed", "Completed", "Cancelled", "Slot clash - call"];
 const TZ = "Asia/Kolkata";
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const PHONE_RE = /^[6-9]\d{9}$/;
@@ -25,12 +26,13 @@ function sheet_(name) {
     s.appendRow(HEAD);
     s.setFrozenRows(1);
     const rule = SpreadsheetApp.newDataValidation()
-      .requireValueInList(["New", "Confirmed", "Completed", "Cancelled", "Slot clash - call"]).build();
+      .requireValueInList(STATUSES).build();
     s.getRange("B2:B1000").setDataValidation(rule);
   } else {
     // Ensure new "Map Pin" & "Photos" headers exist on existing sheets without touching data
     if (!s.getRange(1, 12).getValue()) s.getRange(1, 12).setValue("Map Pin");
     if (!s.getRange(1, 13).getValue()) s.getRange(1, 13).setValue("Photos");
+    if (!s.getRange(1, 14).getValue()) s.getRange(1, 14).setValue("Notes");
   }
   return s;
 }
@@ -119,6 +121,7 @@ function doGet(e) {
 
 function doPost(e) {
   const p = parsePayload_(e);
+  if (p.action) return json_(admin_(p));
   if (p.website || !PHONE_RE.test(String(p.phone || ""))) {
     return ContentService.createTextOutput("ignored");
   }
@@ -189,4 +192,72 @@ function doPost(e) {
   }
 
   return ContentService.createTextOutput("ok");
+}
+
+function json_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+// ===== Admin page (admin.html) =====
+// Project Settings > Script properties > ADMIN_PASSWORD (kam se kam 10 characters) zaroor set karein.
+function admin_(p) {
+  const cache = CacheService.getScriptCache();
+  if (p.action === "login") {
+    const fails = Number(cache.get("fails") || 0);
+    if (fails >= 10) return { error: "Too many wrong attempts. Try again after 15 minutes." };
+    const pass = PropertiesService.getScriptProperties().getProperty("ADMIN_PASSWORD") || "";
+    if (pass.length < 10) return { error: "Set ADMIN_PASSWORD (10+ characters) in Apps Script first." };
+    if (p.password !== pass) {
+      cache.put("fails", String(fails + 1), 900);
+      return { error: "Wrong password." };
+    }
+    cache.remove("fails");
+    const token = Utilities.getUuid();
+    cache.put("t_" + token, "1", 21600);
+    return { token: token };
+  }
+  if (!p.token || !cache.get("t_" + p.token)) return { error: "auth" };
+  if (p.action === "logout") { cache.remove("t_" + p.token); return { ok: true }; }
+  if (p.action === "list") return { bookings: rows_("Bookings"), inquiries: rows_("Inquiries") };
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    if (p.action === "update") {
+      const s = sheet_(p.sheet === "Inquiries" ? "Inquiries" : "Bookings");
+      const ids = s.getDataRange().getValues().map(function (r) { return String(r[2]); });
+      const row = ids.indexOf(String(p.id)) + 1;
+      if (row < 2) return { error: "Record not found. Refresh the page." };
+      if (STATUSES.indexOf(p.status) >= 0) s.getRange(row, 2).setValue(p.status);
+      if (p.notes !== undefined) s.getRange(row, 14).setValue("'" + String(p.notes).slice(0, 500));
+      cache.remove("slots_" + String(s.getRange(row, 7).getValue()).replace(/^'/, ""));
+      return { ok: true };
+    }
+    if (p.action === "add") { // phone par aayi booking
+      if (!PHONE_RE.test(String(p.phone)) || !DATE_RE.test(String(p.date)) || SLOTS.indexOf(p.time) < 0) return { error: "Check phone, date and time slot." };
+      if ((booked_()[p.date + "|" + p.time] || 0) >= SLOT_CAPACITY) return { error: "This slot is already full." };
+      const row = FIELDS.map(function (k) { return "'" + String(p[k] || "").slice(0, 500); });
+      row.push("'");
+      sheet_("Bookings").appendRow([new Date(), "Confirmed"].concat(row));
+      cache.remove("slots_" + p.date);
+      return { ok: true };
+    }
+  } finally {
+    lock.releaseLock();
+  }
+  return { error: "Unknown action." };
+}
+
+function rows_(name) {
+  const keys = ["received", "status"].concat(FIELDS, ["photos", "notes"]);
+  return sheet_(name).getDataRange().getValues().slice(1).map(function (r) {
+    const o = {};
+    keys.forEach(function (k, i) {
+      const v = r[i];
+      o[k] = v instanceof Date
+        ? (k === "received" ? v.toISOString() : Utilities.formatDate(v, "Asia/Kolkata", "yyyy-MM-dd"))
+        : String(v === undefined ? "" : v);
+    });
+    return o;
+  });
 }
