@@ -636,3 +636,8 @@ footer ul a:hover { color: var(--amber); text-decoration: underline; }
 .slider .prev{left:10px}
 .slider .next{right:10px}
 .slider .count{text-align:center;margin:8px 0 0;font-weight:700}
+.slider.in-card{max-width:none;width:100%;margin:0 0 12px}
+.slider.in-card .track{border-radius:12px}
+.slider.in-card .track img{aspect-ratio:4/3;margin:0;border-radius:0;object-fit:contain}
+.slider.in-card button{top:50%;transform:translateY(-50%);width:36px;height:36px;min-height:0;padding:0;font-size:24px}
+.slider.in-card .count{position:absolute;bottom:8px;right:8px;margin:0;padding:2px 10px;border-radius:99px;background:#000a;color:#fff;font-size:.78rem}
