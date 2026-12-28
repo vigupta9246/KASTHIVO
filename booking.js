@@ -262,10 +262,13 @@
           : " Selected " + photoFiles.length + " photo(s) — tap Share below on mobile or attach them inside WhatsApp.")
       : " Attach a photo in WhatsApp if helpful.";
 
+    const wPol = window.KV_WARRANTY_FOR ? window.KV_WARRANTY_FOR(d.service) : null;
+    const wNote = wPol ? " Includes automatic " + wPol.days + "-day workmanship warranty once completed & paid." : "";
+
     window.KV_SHOW_STATUS(statusEl, {
       id: d.id,
       title: "Booking ready!",
-      detail: 'Tap "Send" in WhatsApp to confirm ' + d.service + ' on ' + d.date + ' (' + d.time + ').' + photoHint + sheetNotice,
+      detail: 'Tap "Send" in WhatsApp to confirm ' + d.service + ' on ' + d.date + ' (' + d.time + ').' + wNote + photoHint + sheetNotice,
       waUrl: url,
       shareFiles: photoFiles,
       shareText: msg,

@@ -70,6 +70,63 @@
     addRow("Amount", b.amount ? "₹" + Number(b.amount).toLocaleString("en-IN") + (b.payment ? " (" + b.payment + ")" : "") : "");
     card.append(details);
 
+    // Digital Warranty Card (auto-activated on Completed + Paid)
+    if (b.type === "booking" && b.status !== "Cancelled" && b.status !== "Archived") {
+      const pol = window.KV_WARRANTY_FOR ? window.KV_WARRANTY_FOR(b.service) : { days: 30, label: "30 Days", covers: "Repair workmanship" };
+      const wDays = Number(b.warranty_days) || 0;
+      const wState = b.warranty_state || (b.status === "Completed"
+        ? (wDays > 0 && b.expiry_date ? (b.payment === "Paid" ? "active" : "pending_payment") : "none")
+        : "upcoming");
+
+      if (wState === "upcoming") {
+        const expDays = Number(b.service_warranty_days) || pol.days || 30;
+        card.append(el("div", { className: "w-card upcoming" },
+          el("div", { className: "w-card-head" },
+            el("strong", { textContent: `Warranty included: ${expDays} days` }),
+            el("span", { className: "w-state", textContent: "Auto-activates on delivery" })
+          ),
+          el("p", { textContent: `Starts automatically from the service completion date once full payment is cleared. Covers: ${pol.covers}.` }),
+          el("div", { className: "row" }, el("a", { className: "btn alt sm", href: "warranty.html", textContent: "View Warranty Policy →" }))
+        ));
+      } else if (wState === "active") {
+        const left = Number(b.warranty_days_left) || 0;
+        const pct = wDays > 0 ? Math.max(4, Math.min(100, Math.round((left / wDays) * 100))) : 0;
+        const bar = el("div", { className: "w-bar" });
+        const fill = el("div", { className: "w-bar-fill" });
+        fill.style.width = pct + "%";
+        bar.append(fill);
+        card.append(el("div", { className: "w-card active" },
+          el("div", { className: "w-card-head" },
+            el("strong", { textContent: `✓ Digital Warranty Active (${wDays} days)` }),
+            el("span", { className: "w-state", textContent: `${left} day${left === 1 ? "" : "s"} left` })
+          ),
+          bar,
+          el("p", { textContent: `Completed: ${b.completed_date || "—"} · Valid till: ${b.expiry_date || "—"}` }),
+          el("p", { className: "w-cov", textContent: `Covers: ${pol.covers}` }),
+          el("div", { className: "row" },
+            el("a", { className: "btn sm", href: `warranty-claim.html?booking=${encodeURIComponent(b.id)}`, textContent: "File Warranty Claim →" }),
+            el("a", { className: "btn alt sm", href: "warranty.html", textContent: "Policy & Rules" })
+          )
+        ));
+      } else if (wState === "pending_payment") {
+        card.append(el("div", { className: "w-card pending" },
+          el("div", { className: "w-card-head" },
+            el("strong", { textContent: `⏳ Warranty Ready (${wDays} days)` }),
+            el("span", { className: "w-state", textContent: "Awaiting Full Payment" })
+          ),
+          el("p", { textContent: `Valid from ${b.completed_date || "completion"} till ${b.expiry_date || "—"} — auto-activates the moment full payment is marked Paid.` })
+        ));
+      } else if (wState === "expired") {
+        card.append(el("div", { className: "w-card expired" },
+          el("div", { className: "w-card-head" },
+            el("strong", { textContent: "Warranty Expired" }),
+            el("span", { className: "w-state", textContent: b.expiry_date || "" })
+          ),
+          el("p", { textContent: `Completed ${b.completed_date || "—"} (${wDays}-day coverage ended on ${b.expiry_date || "—"}). Need a follow-up visit? Message us on WhatsApp for a paid inspection.` })
+        ));
+      }
+    }
+
     // Reschedule / Cancel controls for open bookings
     if (b.type === "booking" && !["Completed", "Cancelled", "Archived"].includes(b.status)) {
       const controls = el("div", { className: "track-actions" });

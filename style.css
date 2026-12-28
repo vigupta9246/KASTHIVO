@@ -1011,3 +1011,90 @@ main .flinks a:hover {
   background: #e6f6ec; color: #146c43; border: 1px solid #b7d7c2;
 }
 .rv-meta { font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
+
+/* ====== Service-Wise Warranty Policy & Digital Warranty Card ====== */
+.w-steps {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 20px 0 26px;
+}
+.w-step {
+  background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+  padding: 16px; display: grid; gap: 6px; align-content: start;
+}
+.w-step b {
+  width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--accent, #a9561b); color: #fff; font-size: 0.85rem;
+}
+.w-step strong { font-size: 0.98rem; color: var(--ink); }
+.w-step span { font-size: 0.86rem; color: var(--muted); line-height: 1.45; }
+.w-table-wrap {
+  overflow-x: auto; border: 1px solid var(--line); border-radius: 16px;
+  background: var(--card); margin: 14px 0 12px;
+}
+.w-table { width: 100%; border-collapse: collapse; min-width: 580px; font-size: 0.9rem; }
+.w-table th, .w-table td {
+  padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top;
+}
+.w-table thead th {
+  background: #f5efe6; font-weight: 800; color: var(--ink); font-size: 0.84rem;
+  text-transform: uppercase; letter-spacing: 0.03em;
+}
+.w-table tbody tr:last-child td { border-bottom: 0; }
+.w-pill {
+  display: inline-block; padding: 3px 10px; border-radius: 99px;
+  background: #e6f6ec; color: #146c43; border: 1px solid #b7d7c2;
+  font-size: 0.78rem; font-weight: 800; white-space: nowrap;
+}
+.w-note {
+  padding: 12px 14px; border-radius: 12px; background: #faf6ef;
+  border-left: 4px solid #c9852b; font-size: 0.88rem; line-height: 1.5; margin: 12px 0 22px;
+}
+.w-split {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 20px 0;
+}
+.w-box {
+  padding: 18px; border-radius: 16px; border: 1px solid var(--line); background: var(--card);
+}
+.w-box h2 { margin-top: 0; font-size: 1.15rem; }
+.w-box ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 6px; font-size: 0.9rem; }
+.w-box.ok { border-color: #b7d7c2; background: #f4faf6; }
+.w-box.ok h2 { color: #146c43; }
+.w-box.no { border-color: #e8c4c4; background: #fdf6f6; }
+.w-box.no h2 { color: #9a2020; }
+.w-card {
+  margin: 14px 0; padding: 15px 16px; border-radius: 14px; border: 1.5px solid var(--line);
+  background: #faf6ef; display: grid; gap: 8px;
+}
+.w-card p { margin: 0; font-size: 0.88rem; line-height: 1.45; }
+.w-card .w-cov { color: var(--muted); font-size: 0.83rem; }
+.w-card-head {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px;
+}
+.w-card-head strong { font-size: 0.95rem; }
+.w-state {
+  font-size: 0.75rem; font-weight: 800; padding: 3px 10px; border-radius: 99px;
+  background: #ede4d5; color: var(--ink);
+}
+.w-card.active { background: #f0f9f3; border-color: #93cfa7; }
+.w-card.active .w-card-head strong { color: #146c43; }
+.w-card.active .w-state { background: #146c43; color: #fff; }
+.w-card.pending { background: #fff8eb; border-color: #ecc47c; }
+.w-card.pending .w-card-head strong { color: #92400e; }
+.w-card.pending .w-state { background: #d97706; color: #fff; }
+.w-card.expired { background: #f6f3ef; border-color: #d7cec2; }
+.w-card.upcoming { background: #f7f4ef; border-color: #dfd6ca; }
+.w-bar { height: 7px; border-radius: 99px; background: #d9eee0; overflow: hidden; }
+.w-bar-fill { height: 100%; background: linear-gradient(90deg, #16a34a, #146c43); border-radius: 99px; }
+.w-card .track-dl { margin: 4px 0 0; }
+.w-quick-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0 18px;
+}
+.w-quick-item {
+  padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line);
+  background: var(--card); font-size: 0.82rem; display: grid; gap: 2px;
+}
+.w-quick-item strong { color: #146c43; font-size: 0.96rem; }
+@media (max-width: 760px) {
+  .w-steps, .w-split { grid-template-columns: 1fr; }
+  .w-quick-grid { grid-template-columns: 1fr 1fr; }
+}
+

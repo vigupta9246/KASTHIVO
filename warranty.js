@@ -139,19 +139,32 @@
     try {
       const res = await post({ action: "warranty_check", booking_id: bid, phone });
       const b = res.booking;
+      const pol = window.KV_WARRANTY_FOR ? window.KV_WARRANTY_FOR(b.service) : { days: b.service_default_days || 30, covers: "Repair workmanship" };
       const dl = el("dl", { className: "track-dl" },
         el("dt", { textContent: "Booking ID" }), el("dd", { textContent: b.id }),
         el("dt", { textContent: "Service" }), el("dd", { textContent: b.service }),
         el("dt", { textContent: "Status / Payment" }), el("dd", { textContent: `${b.status} · ${b.payment}` }),
         b.completed_date && el("dt", { textContent: "Completed" }), b.completed_date && el("dd", { textContent: b.completed_date }),
         b.expiry_date && el("dt", { textContent: "Warranty Expiry" }), b.expiry_date && el("dd", { textContent: `${b.expiry_date} (${b.days_remaining} day(s) left)` }),
+        el("dt", { textContent: "Covered Scope" }), el("dd", { textContent: pol.covers }),
         el("dt", { textContent: "Prior Claims" }), el("dd", { textContent: String(b.prior_claims || 0) })
       );
 
       if (res.eligible) {
         verified = { booking_id: bid, phone };
-        $("wcVerifyResult").replaceChildren(el("div", { className: "status-card" },
-          el("div", { className: "status-id" }, el("strong", { textContent: "✓ Eligible for Warranty Claim" })),
+        const wDays = Number(b.warranty_days) || pol.days || 30;
+        const left = Number(b.days_remaining) || 0;
+        const pct = wDays > 0 ? Math.max(4, Math.min(100, Math.round((left / wDays) * 100))) : 0;
+        const bar = el("div", { className: "w-bar" });
+        const fill = el("div", { className: "w-bar-fill" });
+        fill.style.width = pct + "%";
+        bar.append(fill);
+        $("wcVerifyResult").replaceChildren(el("div", { className: "w-card active" },
+          el("div", { className: "w-card-head" },
+            el("strong", { textContent: `✓ Eligible for Warranty Claim (${wDays} days)` }),
+            el("span", { className: "w-state", textContent: `${left} day${left === 1 ? "" : "s"} left` })
+          ),
+          bar,
           dl
         ));
         $("wcSubmitForm").hidden = false;
@@ -168,7 +181,8 @@
             href: `https://wa.me/${PHONE}?text=${encodeURIComponent("Hello KASTHIVO, I need help with warranty for booking " + bid)}`,
             target: "_blank", rel: "noopener noreferrer",
             textContent: "Contact on WhatsApp"
-          })
+          }),
+          el("a", { className: "btn alt sm", href: "warranty.html", textContent: "Warranty Policy →" })
         )];
         showCard($("wcVerifyResult"), res.reason || "This booking is not eligible for a warranty claim.", true, extras);
       }
