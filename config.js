@@ -7,8 +7,27 @@ window.KV_CONFIG = {
   email: "info@kasthivo.com",
   hours: "10 AM – 7 PM (Daily visits across Delhi NCR)",
   // Optional business trust badges (leave blank to keep default wording)
-  warrantyNote: "",        // e.g. "30-day workmanship warranty on repaired parts"
+  warrantyNote: "Auto-activated 30–180 day digital warranty on every completed, paid repair",
   visitFeeNote: "",        // e.g. "Inspection fee adjusted in final repair bill"
+  // Service-wise automatic workmanship warranty (starts on Completed Date once Paid)
+  // Mirrors SERVICE_WARRANTY_DAYS in KASTHIVO-final-Code.gs
+  warrantyDefaultDays: 30,
+  warrantyPolicy: {
+    "Sofa repair": { days: 90, label: "90 Days (3 Months)", covers: "Frame tightening, spring/webbing tension & stitching workmanship" },
+    "Fabric and leather change": { days: 90, label: "90 Days (3 Months)", covers: "Stitching, tucking, fitting & upholstery workmanship (wear/stains excluded)" },
+    "Foam replacement": { days: 180, label: "180 Days (6 Months)", covers: "Premature sagging of KASTHIVO-supplied high-density foam" },
+    "Recliner repair": { days: 90, label: "90 Days (3 Months)", covers: "Cable, lever & repair workmanship (180 days on new KASTHIVO-supplied mechanism/motor)" },
+    "Bed repair": { days: 90, label: "90 Days (3 Months)", covers: "Frame, slat, leg & joinery workmanship (180 days on new KASTHIVO-supplied hydraulic kit)" },
+    "Chair repair": { days: 90, label: "90 Days (3 Months)", covers: "Structural wooden joints, regluing & reinforcement" },
+    "Office chair repair": { days: 90, label: "90 Days (3 Months)", covers: "Base, castor & mechanism repair (180 days on new KASTHIVO-supplied gas lift)" },
+    "Wardrobe and cabinet": { days: 60, label: "60 Days (2 Months)", covers: "Hinge alignment, drawer channels & sliding track adjustments" },
+    "Modular furniture repair": { days: 60, label: "60 Days (2 Months)", covers: "Re-alignment, panel fitting & hardware repair workmanship" },
+    "Furniture polishing": { days: 180, label: "180 Days (6 Months)", covers: "Polish peeling, bubbling & patchiness application defects (scratches/water excluded)" },
+    "Table and wood polish": { days: 180, label: "180 Days (6 Months)", covers: "Polish peeling, bubbling & patchiness application defects (scratches/water excluded)" },
+    "Wooden furniture repair": { days: 90, label: "90 Days (3 Months)", covers: "Joinery, crack filling & carpentry workmanship" },
+    "Furniture restoration": { days: 180, label: "180 Days (6 Months)", covers: "Restored structural joints & finishing workmanship" },
+    "Other damage / something else": { days: 30, label: "30 Days (1 Month)", covers: "General repair workmanship unless invoice states otherwise" }
+  },
   // Optional payment & review links (stays hidden until filled in)
   upiId: "",               // e.g. "kasthivo@upi"
   upiName: "KASTHIVO",
@@ -33,6 +52,31 @@ window.KV_CONFIG = {
 
 // Backward-compatible globals used across existing scripts
 window.KV_SHEET_URL = window.KV_CONFIG.sheetUrl;
+window.KV_WARRANTY_FOR = service => {
+  const pol = window.KV_CONFIG.warrantyPolicy || {};
+  const key = String(service || "").trim().toLowerCase();
+  if (!key) return { days: window.KV_CONFIG.warrantyDefaultDays || 30, label: "30 Days (1 Month)", covers: "General repair workmanship" };
+  for (const [k, v] of Object.entries(pol)) {
+    if (k.toLowerCase() === key) return v;
+  }
+  for (const [k, v] of Object.entries(pol)) {
+    const kl = k.toLowerCase();
+    if (key.includes(kl) || kl.includes(key)) return v;
+  }
+  if (/polish|melamine|\bpu\b|duco/.test(key)) return pol["Furniture polishing"];
+  if (/foam/.test(key)) return pol["Foam replacement"];
+  if (/restoration/.test(key)) return pol["Furniture restoration"];
+  if (/wardrobe|cabinet|kitchen|shutter|hinge|drawer|sliding/.test(key)) return pol["Wardrobe and cabinet"];
+  if (/modular/.test(key)) return pol["Modular furniture repair"];
+  if (/fabric|leather|upholst/.test(key)) return pol["Fabric and leather change"];
+  if (/recliner/.test(key)) return pol["Recliner repair"];
+  if (/office\s*chair/.test(key)) return pol["Office chair repair"];
+  if (/chair/.test(key)) return pol["Chair repair"];
+  if (/bed|hydraulic/.test(key)) return pol["Bed repair"];
+  if (/sofa|couch/.test(key)) return pol["Sofa repair"];
+  if (/wood|table/.test(key)) return pol["Wooden furniture repair"];
+  return { days: window.KV_CONFIG.warrantyDefaultDays || 30, label: "30 Days (1 Month)", covers: "General repair workmanship unless invoice states otherwise" };
+};
 window.KV_ID = prefix => {
   const ist = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }).slice(2).replace(/-/g, "");
   return prefix + "-" + ist + "-" + Math.random().toString(36).slice(2, 6).toUpperCase();

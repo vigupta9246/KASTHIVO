@@ -84,6 +84,19 @@
     if (d < day(0)) return "Past";
     return "";
   };
+  const addDaysIST = (dateStr, days) => {
+    if (!/^\d{4}-\d\d-\d\d$/.test(dateStr || "") || !(Number(days) > 0)) return "";
+    const dt = new Date(dateStr + "T12:00:00+05:30");
+    return new Date(dt.getTime() + Math.floor(Number(days)) * 864e5).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+  };
+  const defaultWarrantyDays = svc => {
+    if (window.KV_WARRANTY_FOR) return Number(window.KV_WARRANTY_FOR(svc).days) || 30;
+    const k = String(svc || "").toLowerCase();
+    if (/polish|foam|restoration/.test(k)) return 180;
+    if (/wardrobe|cabinet|modular/.test(k)) return 60;
+    if (/sofa|bed|chair|recliner|fabric|leather|wood|table/.test(k)) return 90;
+    return 30;
+  };
   const monthKey = d => /^\d{4}-\d\d/.test(d || "") ? String(d).slice(0, 7) : "";
   const monthLabel = ym => {
     const [y, m] = ym.split("-");
@@ -222,9 +235,17 @@
       const r = data[listKey].find(x => x.id === p.id);
       if (r) {
         const prevSt = r.status;
-        ["status", "notes", "technician", "amount", "payment", "advance", "pay_mode", "followup", "date", "time", "area", "address", "gst_pct", "line_items"].forEach(k => {
+        ["status", "notes", "technician", "amount", "payment", "advance", "pay_mode", "followup", "date", "time", "area", "address", "gst_pct", "line_items", "warranty_days", "completed_date"].forEach(k => {
           if (p[k] !== undefined) r[k] = p[k];
         });
+        if (listKey === "bookings" && r.status === "Completed") {
+          if (!r.completed_date) r.completed_date = day(0);
+          if (r.warranty_days === "" || r.warranty_days === undefined || r.warranty_days === null) {
+            const autoWd = defaultWarrantyDays(r.service);
+            r.warranty_days = String(autoWd);
+            r.history = (r.history ? r.history + "\n" : "") + `${shortDate(day(0))} · Auto-warranty: ${autoWd}d from ${r.completed_date}`;
+          }
+        }
         if (p.status && p.status !== prevSt) {
           r.history = (r.history ? r.history + "\n" : "") + `${shortDate(day(0))} · ${prevSt} → ${p.status}`;
         }
@@ -1350,9 +1371,10 @@
         b.onclick = () => window.open(`https://wa.me/91${phone}?text=${encodeURIComponent(buildText())}`, "_blank", "noopener,noreferrer");
         return b;
       };
-      const trackUrl = (cfg.siteUrl || "https://vigupta9246.github.io/KASTHIVO/").replace(/\/?$/, "/") + "track.html";
-      const revBase = (cfg.siteUrl || "https://vigupta9246.github.io/KASTHIVO/").replace(/\/?$/, "/") + "reviews.html";
-      const revUrl = `${revBase}?booking=${encodeURIComponent(r.id)}&service=${encodeURIComponent(r.service || "")}&area=${encodeURIComponent(r.area || "")}#write-review`;
+      const siteBase = (cfg.siteUrl || "https://vigupta9246.github.io/KASTHIVO/").replace(/\/?$/, "/");
+      const trackUrl = siteBase + "track.html";
+      const revUrl = `${siteBase}reviews.html?booking=${encodeURIComponent(r.id)}&service=${encodeURIComponent(r.service || "")}&area=${encodeURIComponent(r.area || "")}#write-review`;
+      const wcUrl = `${siteBase}warranty-claim.html?booking=${encodeURIComponent(r.id)}`;
       const copyRevBtn = el("button", { type: "button", className: "tpl-btn", textContent: "⧉ Copy Review Link" });
       copyRevBtn.onclick = () => {
         if (navigator.clipboard?.writeText) {
@@ -1370,6 +1392,13 @@
           const d = dueAmt();
           const upi = (cfg.upiId && d > 0) ? `\nUPI: upi://pay?pa=${encodeURIComponent(cfg.upiId)}&pn=${encodeURIComponent(cfg.upiName || "KASTHIVO")}&am=${d}&cu=INR&tn=${encodeURIComponent("KASTHIVO " + r.id)}` : "";
           return `Hello ${r.name}, gentle reminder for balance payment of ${d ? money(d) : "your bill"} for KASTHIVO ${r.id}. Thank you!${upi}`;
+        }),
+        isBooking && waTpl("🛡 Warranty Card", () => {
+          const wd = Math.floor(Number(draft.warranty_days) || defaultWarrantyDays(r.service));
+          const cd = draft.completed_date || day(0);
+          const exp = addDaysIST(cd, wd);
+          const payNote = draft.payment === "Paid" ? "ACTIVE ✓" : "Activates automatically once full payment is cleared";
+          return `Hello ${r.name}, here is your KASTHIVO Digital Warranty Card:\nBooking ID: ${r.id}\nService: ${r.service}\nCompleted: ${cd}\nWarranty: ${wd} days (Valid till: ${exp})\nStatus: ${payNote}\nTrack card: ${trackUrl}?id=${encodeURIComponent(r.id)}\nFile claim (if needed): ${wcUrl}`;
         }),
         waTpl("★ Review", () => `Thank you for choosing KASTHIVO, ${r.name}! We hope you loved our ${r.service || "service"}. Please share a quick review using this link:\n${revUrl}${cfg.googleReviewsUrl ? `\nGoogle Review: ${cfg.googleReviewsUrl}` : ""}`),
         copyRevBtn
@@ -1425,12 +1454,26 @@
     }
 
     // Status Chips
+    let refreshWarrantyUI = null;
     const stList = isTech ? TECH_STATUSES : STATUSES;
     const stWrap = el("div", { className: "chip-pick" });
     const renderSt = () => stWrap.replaceChildren(...stList.map(s => {
       const b = el("button", { type: "button", className: "cp-btn" + (draft.status === s ? " active" : ""), textContent: s });
       b.style.setProperty("--c", COLORS[s]);
-      b.onclick = () => { draft.status = s; renderSt(); markDirty(); };
+      b.onclick = () => {
+        draft.status = s;
+        if (isBooking && !isTech && s === "Completed") {
+          if (!draft.completed_date) draft.completed_date = day(0);
+          if (draft.warranty_days === "" || draft.warranty_days === undefined || draft.warranty_days === null) {
+            const autoWd = defaultWarrantyDays(r.service);
+            draft.warranty_days = String(autoWd);
+            toast(`Auto-warranty set: ${autoWd} days (editable)`, "ok");
+          }
+          if (typeof refreshWarrantyUI === "function") refreshWarrantyUI();
+        }
+        renderSt();
+        markDirty();
+      };
       return b;
     }));
     renderSt();
@@ -1528,25 +1571,55 @@
     }
 
     if (isBooking && !isTech) {
-      const wdIn = el("input", { type: "number", min: 0, max: 1825, inputMode: "numeric", value: draft.warranty_days, placeholder: "Days (0 = none)" });
+      const defDays = defaultWarrantyDays(r.service);
+      const wdIn = el("input", { type: "number", min: 0, max: 1825, inputMode: "numeric", value: draft.warranty_days, placeholder: `Auto: ${defDays}d` });
       const cdIn = el("input", { type: "date", value: draft.completed_date });
-      const wdChips = el("div", { className: "chip-pick" }, ...[0, 30, 90, 180, 365].map(d => {
+      const wSum = el("summary", {});
+      const wHint = el("small", { className: "jc-sub" });
+      const wdChips = el("div", { className: "chip-pick" }, ...[0, 30, 60, 90, 180, 365].map(d => {
         const b = el("button", { type: "button", className: "cp-btn", textContent: d === 0 ? "No Warranty" : `${d}d` });
-        b.onclick = () => { draft.warranty_days = d ? String(d) : ""; wdIn.value = draft.warranty_days; markDirty(); };
+        b.onclick = () => { draft.warranty_days = String(d); wdIn.value = draft.warranty_days; refreshWarrantyUI(); markDirty(); };
         return b;
       }));
-      wdIn.oninput = () => { draft.warranty_days = wdIn.value; markDirty(); };
-      cdIn.onchange = () => { draft.completed_date = cdIn.value; markDirty(); };
-      parts.push(el("details", { className: "details-box" },
-        el("summary", { textContent: `Warranty Coverage${draft.warranty_days ? ` (${draft.warranty_days} days)` : " (not set)"}` }),
+      refreshWarrantyUI = () => {
+        wdIn.value = draft.warranty_days;
+        cdIn.value = draft.completed_date;
+        const dStr = String(draft.warranty_days ?? "").trim();
+        const dNum = Math.floor(Number(dStr) || 0);
+        const exp = (dNum > 0 && draft.completed_date) ? addDaysIST(draft.completed_date, dNum) : "";
+        if (dStr === "0") {
+          wSum.textContent = "Warranty Coverage (No Warranty · 0d override)";
+          wHint.textContent = "Explicitly disabled — customer cannot file a warranty claim on this booking.";
+        } else if (dNum > 0) {
+          wSum.textContent = `Warranty Coverage (${dNum} days${exp ? ` · Exp ${exp}` : ""})`;
+          wHint.textContent = exp
+            ? (draft.payment === "Paid" ? `ACTIVE until ${exp} (${niceDate(exp)})` : `Starts ${draft.completed_date} → Expires ${exp} (activates when Paid)`)
+            : `Service default is ${defDays} days. Set Completed Date to compute expiry.`;
+        } else {
+          wSum.textContent = `Warranty Coverage (Auto: ${defDays}d on Completed)`;
+          wHint.textContent = `Blank = automatically assigns ${defDays} days for ${r.service || "this service"} once Completed.`;
+        }
+      };
+      refreshWarrantyUI();
+      wdIn.oninput = () => { draft.warranty_days = wdIn.value; refreshWarrantyUI(); markDirty(); };
+      cdIn.onchange = () => { draft.completed_date = cdIn.value; refreshWarrantyUI(); markDirty(); };
+      const wDetails = el("details", { className: "details-box", open: draft.status === "Completed" },
+        wSum,
         el("div", { style: "display:grid;gap:8px" },
           wdChips,
           el("div", { className: "field-2" },
-            el("label", { className: "field" }, el("span", { textContent: "Warranty Days" }), wdIn),
+            el("label", { className: "field" }, el("span", { textContent: "Warranty Days (0 = none)" }), wdIn),
             el("label", { className: "field" }, el("span", { textContent: "Completed Date" }), cdIn)
-          )
+          ),
+          wHint
         )
-      ));
+      );
+      const prevRefresh = refreshWarrantyUI;
+      refreshWarrantyUI = () => {
+        prevRefresh();
+        if (draft.status === "Completed") wDetails.open = true;
+      };
+      parts.push(wDetails);
     }
 
     if (!isTech) {
