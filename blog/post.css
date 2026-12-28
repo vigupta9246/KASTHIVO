@@ -69,3 +69,10 @@
 .lift .strut{stroke:#77808a;stroke-width:10;stroke-linecap:round}
 .lift .pin{fill:#f0a557}
 @media(prefers-reduced-motion:reduce){.chart .bar{transform:none!important;transition:none}}
+.art text{font:700 16px Manrope,system-ui,sans-serif;fill:#1f2a24}
+.art .drop{fill:#5b93b8}
+.art .wall{fill:#cdbfa8}
+.art .leg{fill:#4a2f1f}
+.art .hot{fill:#f0a557}
+.art .gap{stroke:#a9561b;stroke-width:3;stroke-dasharray:8 6;fill:none}
+.art .grain{fill:none;stroke:#00000040;stroke-width:3}
