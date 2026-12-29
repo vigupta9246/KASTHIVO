@@ -102,6 +102,8 @@
     }));
   }
 
+  const ALLOWED_IMG_TYPES = ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"];
+  const MAX_RAW_BYTES = 15 * 1024 * 1024;
   $("wc-photos").onchange = async () => {
     const files = [...($("wc-photos").files || [])];
     const room = 3 - photos.length;
@@ -110,13 +112,14 @@
     $("wcPhotoMsg").textContent = "Compressing " + picked.length + " photo(s)...";
     try {
       for (const f of picked) {
-        if (!f.type.startsWith("image/")) continue;
+        if (!ALLOWED_IMG_TYPES.includes((f.type || "").toLowerCase())) continue;
+        if (f.size > MAX_RAW_BYTES) throw new Error("size");
         photos.push(await compressPhoto(f));
       }
       renderPhotos();
       $("wcPhotoMsg").textContent = photos.length + " photo(s) ready for verification.";
     } catch {
-      $("wcPhotoMsg").textContent = "Could not read one of the selected images.";
+      $("wcPhotoMsg").textContent = "Please upload clear JPG, PNG or WebP photos under 15 MB each.";
     }
     $("wc-photos").value = "";
   };

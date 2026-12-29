@@ -79,7 +79,16 @@ window.KV_WARRANTY_FOR = service => {
 };
 window.KV_ID = prefix => {
   const ist = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }).slice(2).replace(/-/g, "");
-  return prefix + "-" + ist + "-" + Math.random().toString(36).slice(2, 6).toUpperCase();
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let suffix = "";
+  if (window.crypto && window.crypto.getRandomValues) {
+    const buf = new Uint8Array(6);
+    window.crypto.getRandomValues(buf);
+    for (let i = 0; i < buf.length; i++) suffix += alphabet[buf[i] % alphabet.length];
+  } else {
+    suffix = Math.random().toString(36).slice(2, 8).toUpperCase().padEnd(6, "X");
+  }
+  return prefix + "-" + ist + "-" + suffix;
 };
 
 // Lightweight consent store & conversion event helper (strictly gates analytics/marketing)
@@ -99,29 +108,32 @@ let kvLoadedMarketing = false;
 const loadConsentedScripts = () => {
   const c = readConsent();
   if (!c) return;
+  const gaId = String(window.KV_CONFIG.gaId || "").trim();
+  const clarityId = String(window.KV_CONFIG.clarityId || "").trim();
+  const pixelId = String(window.KV_CONFIG.metaPixelId || "").trim();
   if (c.analytics && !kvLoadedAnalytics) {
     kvLoadedAnalytics = true;
-    if (window.KV_CONFIG.gaId) {
+    if (/^G-[A-Z0-9]{6,15}$/i.test(gaId)) {
       window.dataLayer = window.dataLayer || [];
       window.gtag = function () { window.dataLayer.push(arguments); };
       window.gtag("js", new Date());
-      window.gtag("config", window.KV_CONFIG.gaId);
+      window.gtag("config", gaId);
       const s = document.createElement("script");
       s.async = true;
-      s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(window.KV_CONFIG.gaId);
+      s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(gaId);
       document.head.append(s);
     }
-    if (window.KV_CONFIG.clarityId) {
+    if (/^[a-z0-9]{6,20}$/i.test(clarityId)) {
       ((cl, d, a, r, i, t, y) => {
         cl[a] = cl[a] || function () { (cl[a].q = cl[a].q || []).push(arguments); };
         t = d.createElement(r); t.async = 1; t.src = "https://www.clarity.ms/tag/" + encodeURIComponent(i);
         y = d.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
-      })(window, document, "clarity", "script", window.KV_CONFIG.clarityId);
+      })(window, document, "clarity", "script", clarityId);
     }
   }
   if (c.marketing && !kvLoadedMarketing) {
     kvLoadedMarketing = true;
-    if (window.KV_CONFIG.metaPixelId) {
+    if (/^\d{8,20}$/.test(pixelId)) {
       ((f, b, e, v, n, t, s) => {
         if (f.fbq) return;
         n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); };
@@ -130,7 +142,7 @@ const loadConsentedScripts = () => {
         t = b.createElement(e); t.async = true; t.src = v;
         s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s);
       })(window, document, "script", "https://connect.facebook.net/en_US/fbevents.js");
-      window.fbq("init", window.KV_CONFIG.metaPixelId);
+      window.fbq("init", pixelId);
       window.fbq("track", "PageView");
     }
   }
@@ -213,7 +225,7 @@ window.KV_SHOW_STATUS = (el, { id, title, detail, waUrl, warn = false, shareFile
   if (waUrl || trackLink) {
     const actRow = document.createElement("div");
     actRow.className = "row";
-    if (waUrl) {
+    if (waUrl && /^https:\/\/wa\.me\//i.test(waUrl)) {
       const a = document.createElement("a");
       a.className = "btn wa sm";
       a.href = waUrl;
@@ -223,7 +235,7 @@ window.KV_SHOW_STATUS = (el, { id, title, detail, waUrl, warn = false, shareFile
       a.onclick = () => window.KV_TRACK("whatsapp_fallback_click", { ref: id || "" });
       actRow.append(a);
     }
-    if (trackLink) {
+    if (trackLink && !/^[a-z]+:/i.test(trackLink)) {
       const ta = document.createElement("a");
       ta.className = "btn alt sm";
       ta.href = trackLink;
@@ -245,7 +257,7 @@ loadConsentedScripts();
   const social = Object.assign({}, cfg.social);
   if (cfg.phone) social.whatsapp = "https://wa.me/" + cfg.phone;
 
-  const isAdmin = location.pathname.endsWith("/admin.html");
+  const isAdmin = /\/admin(?:\.html|\/)?$/i.test(location.pathname);
   const getBase = () => {
     const cfgScript = document.querySelector('script[src*="config.js"]');
     return cfgScript ? cfgScript.getAttribute("src").replace(/config\.js.*$/, "") : "";
@@ -387,7 +399,7 @@ loadConsentedScripts();
     });
 
     document.querySelectorAll("[data-google-reviews]").forEach(el => {
-      if (cfg.googleReviewsUrl) {
+      if (cfg.googleReviewsUrl && /^https:\/\//i.test(cfg.googleReviewsUrl)) {
         el.href = cfg.googleReviewsUrl;
         el.hidden = false;
       } else {
