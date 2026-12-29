@@ -14,7 +14,7 @@ BASE_URL = "https://vigupta9246.github.io/KASTHIVO/"
 PHONE = "917031245975"
 PHONE_DISPLAY = "+91 70312 45975"
 EMAIL = "info@kasthivo.com"
-VER = "13"
+VER = "14"
 
 def make_header(root, active_rel):
     home = f"{root}index.html" if root else "index.html"
@@ -92,7 +92,7 @@ def make_footer(root):
 </div>
 <div class="fbottom">
 <span>© 2026 KASTHIVO. All rights reserved.</span>
-<p class="flinks"><a href="{root}privacy-policy.html">Privacy Policy</a><a href="{root}terms.html">Terms &amp; Conditions</a><a href="{root}warranty.html">Service Warranty</a><a href="{root}warranty-claim.html">Warranty Claim</a></p>
+<p class="flinks"><a href="{root}privacy-policy.html">Privacy Policy</a><a href="{root}terms.html">Terms &amp; Conditions</a><a href="{root}warranty.html">Service Warranty</a><a href="{root}warranty-claim.html">Warranty Claim</a><button type="button" data-cookie-settings>Cookie Preferences</button></p>
 </div>
 </div></footer>'''
 

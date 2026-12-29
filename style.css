@@ -1844,5 +1844,70 @@ button.menu:hover, .menu-btn:hover, .lang-btn:hover { border-color: var(--ink) !
   .wb-acts .btn { flex: 1 1 auto; text-align: center; }
 }
 
+/* ====== Cookie Consent Banner & Preferences Card ====== */
+.ck-banner {
+  position: fixed; left: 20px; bottom: 20px; z-index: 60;
+  width: min(430px, calc(100vw - 40px));
+  background: #ffffff; color: var(--ink);
+  border: 1px solid var(--line); border-radius: 18px;
+  padding: 18px 20px;
+  box-shadow: 0 24px 60px -20px #18151255, 0 2px 8px #1815120d;
+  display: grid; gap: 10px;
+  font: 0.9rem/1.48 Manrope, system-ui, sans-serif;
+}
+.ck-banner[hidden] { display: none !important; }
+.ck-title { font-size: 0.98rem; font-weight: 800; color: var(--ink); letter-spacing: -0.015em; }
+.ck-desc { margin: 0; font-size: 0.84rem; color: var(--muted); }
+.ck-desc a { color: var(--rust); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.ck-prefs {
+  display: grid; gap: 8px; padding: 10px; border-radius: 12px;
+  background: var(--cream); border: 1px solid var(--line);
+}
+.ck-prefs[hidden] { display: none !important; }
+.ck-opt {
+  display: flex; align-items: flex-start; gap: 10px; margin: 0;
+  font-size: 0.82rem; font-weight: 500; cursor: pointer;
+}
+.ck-opt input[type="checkbox"] {
+  width: 18px; height: 18px; min-height: 0; margin: 2px 0 0;
+  flex: 0 0 18px; accent-color: var(--ink); cursor: pointer;
+}
+.ck-opt b { display: block; color: var(--ink); font-size: 0.84rem; }
+.ck-opt small { display: block; color: var(--muted); font-size: 0.77rem; line-height: 1.35; }
+.ck-acts {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 2px;
+}
+.ck-btn {
+  min-height: 38px; padding: 8px 15px; border-radius: 99px;
+  font: 700 0.82rem/1 Manrope, system-ui, sans-serif;
+  cursor: pointer; border: 1.5px solid transparent; transition: all 0.16s ease;
+}
+.ck-btn[hidden] { display: none !important; }
+.ck-primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+.ck-primary:hover { background: var(--rust); border-color: var(--rust); }
+.ck-outline { background: #fff; color: var(--ink); border-color: #c9beae; }
+.ck-outline:hover { border-color: var(--ink); background: var(--cream); }
+.ck-text {
+  background: transparent; color: var(--muted); padding: 8px 10px;
+  text-decoration: underline; text-underline-offset: 2px;
+}
+.ck-text:hover { color: var(--ink); }
+
+/* Footer Cookie Preferences Button matching .flinks pills */
+footer .flinks button[data-cookie-settings] {
+  font: inherit; background: transparent; border: 0; padding: 0;
+  color: inherit; cursor: pointer; text-decoration: none;
+}
+footer .flinks button[data-cookie-settings]:hover { color: var(--amber); text-decoration: underline; }
+
+@media (max-width: 760px) {
+  .ck-banner {
+    left: 12px; right: 12px; width: auto;
+    bottom: calc(74px + env(safe-area-inset-bottom));
+    padding: 16px; border-radius: 16px;
+  }
+  .ck-acts .ck-primary, .ck-acts .ck-outline { flex: 1 1 auto; }
+}
+
 
 
