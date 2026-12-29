@@ -10,7 +10,7 @@
   };
   document.querySelectorAll("#services .card").forEach(c => {
     const ph = c.querySelector(".ph");
-    if (!ph || ph.querySelector("svg.art")) return;
+    if (!ph || ph.querySelector("svg.art") || ph.querySelector("img")) return;
     const key = Object.keys(ART).find(k => ph.textContent.trim().startsWith(k));
     if (!key) return;
     ph.classList.add("has-art");
@@ -160,5 +160,30 @@
     [svcEl, qtyEl, areaEl].forEach(el => el && el.addEventListener("input", updateCalc));
     [svcEl, areaEl].forEach(el => el && el.addEventListener("change", updateCalc));
     updateCalc();
+  }
+
+  // 6. Subtle rest-safe scroll reveals (once-only, zero scroll hijacking)
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const revEls = !reduce && "IntersectionObserver" in window
+    ? [...document.querySelectorAll(".svc-card, .proof-item, .ed-step, .trust-bar-item")]
+    : [];
+  if (revEls.length) {
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(en => {
+        if (!en.isIntersecting) return;
+        en.target.classList.add("in-view");
+        io.unobserve(en.target);
+      });
+    }, { threshold: 0.1, rootMargin: "0px 0px -24px 0px" });
+    revEls.forEach((el, i) => {
+      el.style.setProperty("--rd", (i % 4) * 50 + "ms");
+      el.classList.add("fade-up");
+      io.observe(el);
+    });
+    setTimeout(() => {
+      revEls.forEach(el => {
+        if (el.getBoundingClientRect().top < window.innerHeight * 1.15) el.classList.add("in-view");
+      });
+    }, 650);
   }
 })();
