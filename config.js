@@ -82,15 +82,77 @@ window.KV_ID = prefix => {
   return prefix + "-" + ist + "-" + Math.random().toString(36).slice(2, 6).toUpperCase();
 };
 
-// Lightweight conversion event helper (no external calls unless gaId/metaPixelId configured)
-window.KV_TRACK = (eventName, params = {}) => {
-  window.dataLayer = window.dataLayer || [];
-  const payload = Object.assign({ event: eventName, page_path: location.pathname }, params);
-  window.dataLayer.push(payload);
-  if (typeof window.gtag === "function") {
-    window.gtag("event", eventName, payload);
+// Lightweight consent store & conversion event helper (strictly gates analytics/marketing)
+const KV_CONSENT_KEY = "kv_cookie_consent_v1";
+const readConsent = () => {
+  try {
+    const raw = localStorage.getItem(KV_CONSENT_KEY);
+    if (!raw) return null;
+    const obj = JSON.parse(raw);
+    if (obj && obj.v === 1) return { essential: true, analytics: !!obj.analytics, marketing: !!obj.marketing, ts: Number(obj.ts) || 0, v: 1 };
+  } catch {}
+  return null;
+};
+
+let kvLoadedAnalytics = false;
+let kvLoadedMarketing = false;
+const loadConsentedScripts = () => {
+  const c = readConsent();
+  if (!c) return;
+  if (c.analytics && !kvLoadedAnalytics) {
+    kvLoadedAnalytics = true;
+    if (window.KV_CONFIG.gaId) {
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+      window.gtag("js", new Date());
+      window.gtag("config", window.KV_CONFIG.gaId);
+      const s = document.createElement("script");
+      s.async = true;
+      s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(window.KV_CONFIG.gaId);
+      document.head.append(s);
+    }
+    if (window.KV_CONFIG.clarityId) {
+      ((cl, d, a, r, i, t, y) => {
+        cl[a] = cl[a] || function () { (cl[a].q = cl[a].q || []).push(arguments); };
+        t = d.createElement(r); t.async = 1; t.src = "https://www.clarity.ms/tag/" + encodeURIComponent(i);
+        y = d.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
+      })(window, document, "clarity", "script", window.KV_CONFIG.clarityId);
+    }
   }
-  if (typeof window.fbq === "function") {
+  if (c.marketing && !kvLoadedMarketing) {
+    kvLoadedMarketing = true;
+    if (window.KV_CONFIG.metaPixelId) {
+      ((f, b, e, v, n, t, s) => {
+        if (f.fbq) return;
+        n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); };
+        if (!f._fbq) f._fbq = n;
+        n.push = n; n.loaded = true; n.version = "2.0"; n.queue = [];
+        t = b.createElement(e); t.async = true; t.src = v;
+        s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s);
+      })(window, document, "script", "https://connect.facebook.net/en_US/fbevents.js");
+      window.fbq("init", window.KV_CONFIG.metaPixelId);
+      window.fbq("track", "PageView");
+    }
+  }
+};
+
+window.KV_CONSENT = {
+  get: readConsent,
+  hasAnalytics: () => !!(readConsent() && readConsent().analytics),
+  hasMarketing: () => !!(readConsent() && readConsent().marketing),
+  openSettings: () => {}
+};
+
+window.KV_TRACK = (eventName, params = {}) => {
+  const c = readConsent();
+  if (!c) return;
+  const payload = Object.assign({ event: eventName, page_path: location.pathname }, params);
+  if (c.analytics) {
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push(payload);
+    if (typeof window.gtag === "function") window.gtag("event", eventName, payload);
+  }
+  if (c.marketing && typeof window.fbq === "function") {
     try { window.fbq("trackCustom", eventName, payload); } catch {}
   }
 };
@@ -174,31 +236,113 @@ window.KV_SHOW_STATUS = (el, { id, title, detail, waUrl, warn = false, shareFile
   el.append(card);
 };
 
-// Optional analytics loaders (only run when real IDs are set above)
-if (window.KV_CONFIG.gaId) {
-  window.dataLayer = window.dataLayer || [];
-  window.gtag = function () { window.dataLayer.push(arguments); };
-  window.gtag("js", new Date());
-  window.gtag("config", window.KV_CONFIG.gaId);
-  const s = document.createElement("script");
-  s.async = true;
-  s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(window.KV_CONFIG.gaId);
-  document.head.append(s);
-}
+// Load optional analytics/marketing scripts immediately ONLY if already consented
+loadConsentedScripts();
 
-if (window.KV_CONFIG.clarityId) {
-  ((c, l, a, r, i, t, y) => {
-    c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); };
-    t = l.createElement(r); t.async = 1; t.src = "https://www.clarity.ms/tag/" + encodeURIComponent(i);
-    y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
-  })(window, document, "clarity", "script", window.KV_CONFIG.clarityId);
-}
-
-// Hydrate shared phone, WhatsApp, email, social links, trust notes, Google Reviews CTA, and PWA SW
+// Hydrate shared phone, WhatsApp, email, social links, trust notes, Google Reviews CTA, cookie banner, and PWA SW
 (() => {
   const cfg = window.KV_CONFIG;
   const social = Object.assign({}, cfg.social);
   if (cfg.phone) social.whatsapp = "https://wa.me/" + cfg.phone;
+
+  const isAdmin = location.pathname.endsWith("/admin.html");
+  const getBase = () => {
+    const cfgScript = document.querySelector('script[src*="config.js"]');
+    return cfgScript ? cfgScript.getAttribute("src").replace(/config\.js.*$/, "") : "";
+  };
+
+  const mountCookieBanner = () => {
+    if (isAdmin) return;
+    const base = getBase();
+    const mk = (tag, props = {}, ...kids) => {
+      const n = Object.assign(document.createElement(tag), props);
+      n.append(...kids.filter(Boolean));
+      return n;
+    };
+
+    const banner = mk("aside", {
+      id: "kv-cookie-banner",
+      className: "ck-banner",
+      hidden: true
+    });
+    banner.setAttribute("role", "dialog");
+    banner.setAttribute("aria-label", "Cookie preferences");
+
+    const title = mk("strong", { className: "ck-title", textContent: "Cookie preferences" });
+    const desc = mk("p", { className: "ck-desc" },
+      "We use essential storage to keep booking, language & tracking working. Optional cookies help improve our site. ",
+      mk("a", { href: base + "privacy-policy.html#cookies", textContent: "Privacy Policy" })
+    );
+
+    const anCb = mk("input", { type: "checkbox", id: "ck-analytics" });
+    const mkCb = mk("input", { type: "checkbox", id: "ck-marketing" });
+    const essCb = mk("input", { type: "checkbox", checked: true, disabled: true });
+
+    const optRow = (cb, head, sub) => mk("label", { className: "ck-opt" },
+      cb,
+      mk("span", {}, mk("b", { textContent: head }), mk("small", { textContent: sub }))
+    );
+
+    const prefs = mk("div", { className: "ck-prefs", hidden: true },
+      optRow(essCb, "Essential (Always on)", "Required for bookings, language preference, and tracking."),
+      optRow(anCb, "Analytics", "Helps us understand which repair guides & pages help visitors."),
+      optRow(mkCb, "Marketing", "Supports ad conversion measurement when enabled.")
+    );
+
+    const save = (analytics, marketing) => {
+      const obj = { essential: true, analytics: !!analytics, marketing: !!marketing, ts: Date.now(), v: 1 };
+      try { localStorage.setItem(KV_CONSENT_KEY, JSON.stringify(obj)); } catch {}
+      banner.hidden = true;
+      prefs.hidden = true;
+      saveBtn.hidden = true;
+      manageBtn.textContent = "Manage";
+      loadConsentedScripts();
+    };
+
+    const acceptBtn = mk("button", { type: "button", className: "ck-btn ck-primary", textContent: "Accept all" });
+    const essBtn = mk("button", { type: "button", className: "ck-btn ck-outline", textContent: "Essential only" });
+    const manageBtn = mk("button", { type: "button", className: "ck-btn ck-text", textContent: "Manage" });
+    const saveBtn = mk("button", { type: "button", className: "ck-btn ck-primary", textContent: "Save choices", hidden: true });
+
+    acceptBtn.onclick = () => save(true, true);
+    essBtn.onclick = () => save(false, false);
+    saveBtn.onclick = () => save(anCb.checked, mkCb.checked);
+    manageBtn.onclick = () => {
+      const open = prefs.hidden;
+      const cur = readConsent();
+      anCb.checked = cur ? cur.analytics : false;
+      mkCb.checked = cur ? cur.marketing : false;
+      prefs.hidden = !open;
+      saveBtn.hidden = !open;
+      acceptBtn.hidden = open;
+      manageBtn.textContent = open ? "Hide" : "Manage";
+    };
+
+    const acts = mk("div", { className: "ck-acts" }, acceptBtn, saveBtn, essBtn, manageBtn);
+    banner.append(title, desc, prefs, acts);
+    document.body.append(banner);
+
+    const openBanner = (showPrefs = false) => {
+      const cur = readConsent();
+      anCb.checked = cur ? cur.analytics : false;
+      mkCb.checked = cur ? cur.marketing : false;
+      prefs.hidden = !showPrefs;
+      saveBtn.hidden = !showPrefs;
+      acceptBtn.hidden = showPrefs;
+      manageBtn.textContent = showPrefs ? "Hide" : "Manage";
+      banner.hidden = false;
+    };
+
+    window.KV_CONSENT.openSettings = () => openBanner(true);
+    document.querySelectorAll("[data-cookie-settings]").forEach(el => {
+      el.addEventListener("click", ev => {
+        ev.preventDefault();
+        openBanner(true);
+      });
+    });
+
+    if (!readConsent()) openBanner(false);
+  };
 
   const hydrate = () => {
     document.querySelectorAll("[data-social]").forEach(a => {
@@ -258,11 +402,11 @@ if (window.KV_CONFIG.clarityId) {
       if (cfg.visitFeeNote) { el.textContent = cfg.visitFeeNote; el.hidden = false; }
     });
 
+    mountCookieBanner();
+
     // Register PWA Service Worker when served over HTTPS or localhost (skip on admin.html)
-    if ("serviceWorker" in navigator && !location.pathname.endsWith("/admin.html") && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
-      const cfgScript = document.querySelector('script[src*="config.js"]');
-      const base = cfgScript ? cfgScript.getAttribute("src").replace(/config\.js.*$/, "") : "";
-      navigator.serviceWorker.register(base + "sw.js").catch(() => {});
+    if ("serviceWorker" in navigator && !isAdmin && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+      navigator.serviceWorker.register(getBase() + "sw.js").catch(() => {});
     }
   };
 
