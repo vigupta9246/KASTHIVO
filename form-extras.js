@@ -9,8 +9,8 @@ window.KV_EXTRAS = (() => {
 
   function compressImage(file) {
     return new Promise((resolve, reject) => {
-      if (!file.type.startsWith("image/")) {
-        return reject(new Error("Please select image files only (JPG, PNG or WebP)."));
+      if (!ALLOWED_TYPES.includes((file.type || "").toLowerCase())) {
+        return reject(new Error("Please select JPG, PNG, WebP or HEIC image files only."));
       }
       if (file.size > MAX_RAW_BYTES) {
         return reject(new Error("Photo is too large (max 15 MB each)."));

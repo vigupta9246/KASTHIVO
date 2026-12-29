@@ -14,7 +14,14 @@
     const key = Object.keys(ART).find(k => ph.textContent.trim().startsWith(k));
     if (!key) return;
     ph.classList.add("has-art");
-    ph.insertAdjacentHTML("afterbegin", '<svg class="art" viewBox="0 0 120 84" aria-hidden="true"><path d="' + ART[key] + '"/></svg>');
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("class", "art");
+    svg.setAttribute("viewBox", "0 0 120 84");
+    svg.setAttribute("aria-hidden", "true");
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", ART[key]);
+    svg.append(path);
+    ph.prepend(svg);
   });
 
   // 2. Interactive Before/After drag slider

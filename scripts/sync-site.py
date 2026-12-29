@@ -14,7 +14,7 @@ BASE_URL = "https://vigupta9246.github.io/KASTHIVO/"
 PHONE = "917031245975"
 PHONE_DISPLAY = "+91 70312 45975"
 EMAIL = "info@kasthivo.com"
-VER = "14"
+VER = "15"
 
 def make_header(root, active_rel):
     home = f"{root}index.html" if root else "index.html"
@@ -124,6 +124,7 @@ def main():
         h = re.sub(r'(style\.css)(?:\?v=\d+)?', rf'\1?v={VER}', h)
         h = re.sub(r'(config\.js)(?:\?v=\d+)?', rf'\1?v={VER}', h)
         h = re.sub(r'(slider\.js)(?:\?v=\d+)?', rf'\1?v={VER}', h)
+        h = re.sub(r'(lang\.js)(?:\?v=\d+)?', rf'\1?v={VER}', h)
 
         # Ensure lang.js is loaded before mobile.js
         if "lang.js" not in h:

@@ -901,7 +901,7 @@
     const isTech = role === "tech";
     const phone = cleanPhone(r.phone);
     const isDup = isBooking && !isTech && !["Cancelled", "Archived"].includes(r.status) && (phoneCounts[phone] || 0) > 1;
-    const pin = (r.location_url || "").startsWith("https://www.google.com/maps") ? r.location_url : "";
+    const pin = /^https:\/\/www\.google\.com\/maps(?:\?q=-?\d{1,3}(?:\.\d{1,7})?,-?\d{1,3}(?:\.\d{1,7})?|\/)/.test(r.location_url || "") ? r.location_url : "";
     const mapUrl = pin || ((r.address || r.area) ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent((r.address || "") + " " + (r.area || "")) : "");
     const hello = `Hello ${r.name}, this is KASTHIVO about your ${isBooking ? `booking ${r.id} on ${niceDate(r.date)}, ${r.time}` : `estimate request ${r.id}`}.`;
 
@@ -1309,7 +1309,7 @@
     const phone = cleanPhone(r.phone);
     const custPhotos = (r.photos || "").split("\n").filter(u => u.startsWith("https://drive.google.com/"));
     let afterPhotos = (r.after_photos || "").split("\n").filter(u => u.startsWith("https://drive.google.com/"));
-    const pin = (r.location_url || "").startsWith("https://www.google.com/maps") ? r.location_url : "";
+    const pin = /^https:\/\/www\.google\.com\/maps(?:\?q=-?\d{1,3}(?:\.\d{1,7})?,-?\d{1,3}(?:\.\d{1,7})?|\/)/.test(r.location_url || "") ? r.location_url : "";
     const mapUrl = pin || ((r.address || r.area) ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent((r.address || "") + " " + (r.area || "")) : "");
 
     const draft = {
@@ -1371,7 +1371,8 @@
         b.onclick = () => window.open(`https://wa.me/91${phone}?text=${encodeURIComponent(buildText())}`, "_blank", "noopener,noreferrer");
         return b;
       };
-      const siteBase = (cfg.siteUrl || "https://vigupta9246.github.io/KASTHIVO/").replace(/\/?$/, "/");
+      const rawBase = String(cfg.siteUrl || "https://vigupta9246.github.io/KASTHIVO/");
+      const siteBase = (/^https:\/\//i.test(rawBase) ? rawBase : "https://vigupta9246.github.io/KASTHIVO/").replace(/\/?$/, "/");
       const trackUrl = siteBase + "track.html";
       const revUrl = `${siteBase}reviews.html?booking=${encodeURIComponent(r.id)}&service=${encodeURIComponent(r.service || "")}&area=${encodeURIComponent(r.area || "")}#write-review`;
       const wcUrl = `${siteBase}warranty-claim.html?booking=${encodeURIComponent(r.id)}`;
@@ -1390,7 +1391,8 @@
         waTpl("₹ Estimate", () => `Hello ${r.name}, estimated cost for your ${r.service || "furniture repair"} (${r.id}) is ${draft.amount ? money(draft.amount) : "to be shared after inspection"}. Reply to confirm your slot!`),
         isBooking && waTpl("₹ Pay Remind", () => {
           const d = dueAmt();
-          const upi = (cfg.upiId && d > 0) ? `\nUPI: upi://pay?pa=${encodeURIComponent(cfg.upiId)}&pn=${encodeURIComponent(cfg.upiName || "KASTHIVO")}&am=${d}&cu=INR&tn=${encodeURIComponent("KASTHIVO " + r.id)}` : "";
+          const upiOk = /^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(String(cfg.upiId || "").trim());
+          const upi = (upiOk && d > 0) ? `\nUPI: upi://pay?pa=${encodeURIComponent(cfg.upiId.trim())}&pn=${encodeURIComponent(cfg.upiName || "KASTHIVO")}&am=${d}&cu=INR&tn=${encodeURIComponent("KASTHIVO " + r.id)}` : "";
           return `Hello ${r.name}, gentle reminder for balance payment of ${d ? money(d) : "your bill"} for KASTHIVO ${r.id}. Thank you!${upi}`;
         }),
         isBooking && waTpl("🛡 Warranty Card", () => {
@@ -1750,8 +1752,9 @@
 
     const phone = cleanPhone(r.phone);
     const payNowAmt = due > 0 ? due : grandTotal;
-    const upiUrl = (cfg.upiId && payNowAmt > 0 && r.payment !== "Paid")
-      ? `upi://pay?pa=${encodeURIComponent(cfg.upiId)}&pn=${encodeURIComponent(cfg.upiName || "KASTHIVO")}&am=${payNowAmt}&cu=INR&tn=${encodeURIComponent("KASTHIVO " + r.id)}`
+    const upiOk = /^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(String(cfg.upiId || "").trim());
+    const upiUrl = (upiOk && payNowAmt > 0 && r.payment !== "Paid")
+      ? `upi://pay?pa=${encodeURIComponent(cfg.upiId.trim())}&pn=${encodeURIComponent(cfg.upiName || "KASTHIVO")}&am=${payNowAmt}&cu=INR&tn=${encodeURIComponent("KASTHIVO " + r.id)}`
       : "";
     const waText = [
       `*KASTHIVO - ${r.payment === "Paid" ? "Payment Receipt" : "Service Invoice / Estimate"}*`,
@@ -1769,9 +1772,11 @@
 
   function exportCSV(kind, list) {
     const keys = ["id", "status", "name", "phone", "service", "date", "time", "area", "address", "problem", "location_url", "photos", "after_photos", "notes", "technician", "amount", "advance", "payment", "pay_mode", "gst_pct", "followup", "received"];
-    const cell = v => '"' + String(v || "").replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""') + '"';
+    const cell = v => '"' + String(v || "").replace(/^[\s]*[=+\-@\t\r]/, "'$&").replace(/"/g, '""') + '"';
     const csv = [keys, ...list.map(r => keys.map(k => r[k]))].map(r => r.map(cell).join(",")).join("\r\n");
-    el("a", { href: URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv" })), download: `kasthivo-${kind}-${day(0)}.csv` }).click();
+    const blobUrl = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }));
+    el("a", { href: blobUrl, download: `kasthivo-${kind}-${day(0)}.csv` }).click();
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
     toast(`Downloaded ${list.length} ${kind} rows`, "ok");
   }
 

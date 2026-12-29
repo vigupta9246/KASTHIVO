@@ -53,7 +53,7 @@
         "bestRating": 5,
         "worstRating": 1
       }
-    });
+    }).replace(/</g, "\\u003c");
   }
 
   // Render static reviews first (if any), then merge live Admin-Approved reviews

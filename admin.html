@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; font-src data:; manifest-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; font-src data:; manifest-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#160f0b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -39,8 +39,8 @@
       </div>
     </div>
     <div id="techLoginFields" hidden>
-      <input id="techPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="Technician 10-digit mobile" aria-label="Technician mobile">
-      <input id="techPin" type="password" inputmode="numeric" maxlength="12" placeholder="4+ digit Technician PIN" aria-label="Technician PIN">
+      <input id="techPhone" type="tel" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="Technician 10-digit mobile" aria-label="Technician mobile">
+      <input id="techPin" type="password" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="4+ digit Technician PIN" aria-label="Technician PIN">
     </div>
     <button class="btn-primary" type="submit" id="loginSubmitBtn">Sign in to Dashboard</button>
     <p class="err" id="lerr" role="alert"></p>
@@ -321,7 +321,7 @@
 
 <div id="toast" class="toast" role="status" hidden><span id="toastMsg"></span><button type="button" id="toastUndo" class="toast-undo" hidden>Undo</button></div>
 
-<script src="config.js?v=9"></script>
-<script src="admin.js?v=10"></script>
+<script src="config.js?v=15"></script>
+<script src="admin.js?v=11"></script>
 </body>
 </html>

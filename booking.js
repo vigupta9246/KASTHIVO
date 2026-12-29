@@ -208,10 +208,20 @@
       d.problem = d.problem.trim() + " [Material/Finish: " + finishVal + "]";
     }
 
+    const submitBtn = form.querySelector('button[type="submit"]');
+    if (submitBtn && submitBtn.dataset.busy === "1") return;
+    if (submitBtn) {
+      submitBtn.dataset.busy = "1";
+      submitBtn.disabled = true;
+      setTimeout(() => { submitBtn.dataset.busy = ""; submitBtn.disabled = false; }, 2500);
+    }
+
     d.type = "booking";
     d.id = window.KV_ID ? window.KV_ID("KV") : "KV-" + Date.now();
     const loc = locCtrl ? locCtrl.getLocation() : null;
-    if (loc) d.location_url = loc.url;
+    if (loc && /^https:\/\/www\.google\.com\/maps\?q=-?\d{1,3}(?:\.\d{1,7})?,-?\d{1,3}(?:\.\d{1,7})?$/.test(loc.url)) {
+      d.location_url = loc.url;
+    }
     const photoItems = photosCtrl ? photosCtrl.getItems() : [];
     const photoFiles = photosCtrl ? photosCtrl.getFiles() : [];
 
